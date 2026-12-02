@@ -3588,13 +3588,21 @@ main {
   gap: 1.5rem;
 }
 
+/* Each card is its own sheet of paper: a clear hairline edge (visible in
+   both themes) and a soft shadow that lifts it off the page. Dark mode needs
+   a deeper shadow, since a faint one disappears on the dark page. */
 .account-section {
   --card-pad: clamp(1.35rem, 4vw, 1.9rem);
+  --card-shadow: 0 1px 2px rgba(28, 20, 16, 0.06), 0 10px 24px -8px rgba(28, 20, 16, 0.16);
   background: var(--white);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-hi);
   border-radius: 6px;
   padding: var(--card-pad);
-  box-shadow: 0 1px 0 var(--border);
+  box-shadow: var(--card-shadow);
+}
+
+[data-theme="dark"] .account-section {
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 28px -8px rgba(0, 0, 0, 0.55);
 }
 
 /* The top band of an index card: a small crimson title and a line of
