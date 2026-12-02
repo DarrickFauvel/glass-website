@@ -3593,16 +3593,19 @@ main {
    a deeper shadow, since a faint one disappears on the dark page. */
 .account-section {
   --card-pad: clamp(1.35rem, 4vw, 1.9rem);
-  --card-shadow: 0 1px 2px rgba(28, 20, 16, 0.06), 0 10px 24px -8px rgba(28, 20, 16, 0.16);
+  --card-edge: rgba(28, 20, 16, 0.24);
+  /* A firm 2px "stack" line under the sheet, then a softer cast shadow. */
+  --card-shadow: 0 2px 0 rgba(28, 20, 16, 0.07), 0 2px 4px rgba(28, 20, 16, 0.08), 0 16px 32px -10px rgba(28, 20, 16, 0.26);
   background: var(--white);
-  border: 1px solid var(--border-hi);
+  border: 1px solid var(--card-edge);
   border-radius: 6px;
   padding: var(--card-pad);
   box-shadow: var(--card-shadow);
 }
 
 [data-theme="dark"] .account-section {
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 28px -8px rgba(0, 0, 0, 0.55);
+  --card-edge: rgba(237, 228, 216, 0.26);
+  --card-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.45), 0 18px 36px -10px rgba(0, 0, 0, 0.7);
 }
 
 /* The top band of an index card: a small crimson title and a line of
