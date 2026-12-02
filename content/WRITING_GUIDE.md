@@ -98,7 +98,6 @@ died: 1996              # leave out for living people
 role: "Astronomer and science communicator"
 summary: "One or two sentences for the index and the meta description."
 tools: [carl-sagans-baloney-detection-kit]
-aiAssisted: true
 ---
 ```
 
@@ -110,7 +109,6 @@ title: "Is Bigfoot Out There?"
 date: 2026-10-29        # publish date; future dates stay hidden until that day
 summary: "One or two sentences for the blog index and the meta description."
 topic: bigfoot          # matches the topic slug in content/topics.md
-aiAssisted: true        # shows the AI-assistance disclosure on the post
 ---
 ```
 

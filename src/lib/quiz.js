@@ -46,7 +46,6 @@ export async function loadQuiz() {
   cached = {
     title: data.title,
     summary: data.summary,
-    aiAssisted: Boolean(data.aiAssisted),
     options,
     cases: data.cases,
   };
