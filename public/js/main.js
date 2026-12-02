@@ -3758,7 +3758,6 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
   const ORIGINAL_MAX_SIDE = 1600;
   const ORIGINAL_MAX_BYTES = 1024 * 1024;
   const MAX_INPUT_BYTES = 25 * 1024 * 1024;
-  const MAX_ZOOM = 4;
   const UNREADABLE = "Couldn't read that picture. Try a JPEG or PNG photo.";
 
   const fileInput = controls.querySelector('[data-avatar-file]');
@@ -3771,7 +3770,8 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
   const dialog = document.querySelector('[data-avatar-crop-dialog]');
   const stage = dialog.querySelector('[data-avatar-crop-stage]');
   const stageImage = dialog.querySelector('[data-avatar-crop-image]');
-  const zoomInput = dialog.querySelector('[data-avatar-crop-zoom]');
+  const box = dialog.querySelector('[data-avatar-crop-box]');
+  const ring = dialog.querySelector('[data-avatar-crop-ring]');
   const saveButton = dialog.querySelector('[data-avatar-crop-save]');
   const dialogError = dialog.querySelector('[data-avatar-crop-error]');
 
@@ -3883,11 +3883,16 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
   }
 
   // ----- Crop geometry -----
-  // The crop is a square {x, y, size} in the picture's pixels. Zoom 1 is the
-  // largest square that fits; zoom 4 is a quarter of that.
-  function clampCrop(crop, width, height) {
+  // The crop is a square {x, y, size} in the picture's pixels. It can be as
+  // large as the picture's shorter side, and as small as a tenth of it (but
+  // never under 48px, which would only be blur at 256px).
+  function minCropSize(width, height) {
     const minSide = Math.min(width, height);
-    const size = Math.min(minSide, Math.max(minSide / MAX_ZOOM, crop.size));
+    return Math.min(minSide, Math.max(48, minSide / 10));
+  }
+
+  function clampCrop(crop, width, height) {
+    const size = Math.min(Math.min(width, height), Math.max(minCropSize(width, height), crop.size));
     return {
       size,
       x: Math.min(Math.max(0, crop.x), width - size),
@@ -3900,13 +3905,38 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
     return { x: (width - size) / 2, y: (height - size) / 2, size };
   }
 
+  // A corner's direction: nw is (-1, -1), se is (1, 1).
+  const cornerSign = (corner) => ({ sx: corner.includes('e') ? 1 : -1, sy: corner.includes('s') ? 1 : -1 });
+
+  /** Resizes to `size` from `corner`, keeping the opposite corner where it is. */
+  function resizeFrom(corner, size) {
+    const { crop, width, height } = session;
+    const { sx, sy } = cornerSign(corner);
+    const ax = sx > 0 ? crop.x : crop.x + crop.size;
+    const ay = sy > 0 ? crop.y : crop.y + crop.size;
+    const room = Math.min(sx > 0 ? width - ax : ax, sy > 0 ? height - ay : ay);
+    const next = Math.min(room, Math.max(minCropSize(width, height), size));
+    session.crop = { size: next, x: sx > 0 ? ax : ax - next, y: sy > 0 ? ay : ay - next };
+    render();
+  }
+
+  /** Resizes around the box's center, for the wheel, a pinch and the +/- keys. */
+  function resizeAroundCenter(size) {
+    const { crop } = session;
+    const cx = crop.x + crop.size / 2;
+    const cy = crop.y + crop.size / 2;
+    update({ x: cx - size / 2, y: cy - size / 2, size });
+  }
+
   function render() {
     const { crop, width, height } = session;
-    const scale = stage.clientWidth / crop.size;
-    stageImage.style.width = `${width}px`;
-    stageImage.style.height = `${height}px`;
-    stageImage.style.transform = `translate(${-crop.x * scale}px, ${-crop.y * scale}px) scale(${scale})`;
-    zoomInput.value = String(Math.min(width, height) / crop.size);
+    stage.style.setProperty('--crop-ratio', String(width / height));
+    for (const el of [box, ring]) {
+      el.style.left = `${(crop.x / width) * 100}%`;
+      el.style.top = `${(crop.y / height) * 100}%`;
+      el.style.width = `${(crop.size / width) * 100}%`;
+      el.style.height = `${(crop.size / height) * 100}%`;
+    }
   }
 
   function update(next) {
@@ -3914,14 +3944,14 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
     render();
   }
 
-  /** Zooms to `zoom`, keeping the point at (fx, fy) of the stage, 0 to 1, still. */
-  function zoomTo(zoom, fx = 0.5, fy = 0.5) {
-    const { crop, width, height } = session;
-    const size = Math.min(width, height) / Math.min(MAX_ZOOM, Math.max(1, zoom));
-    update({ x: crop.x + fx * (crop.size - size), y: crop.y + fy * (crop.size - size), size });
+  /** A pointer position in the picture's pixels. */
+  function toPicture(event) {
+    const rect = stage.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * session.width,
+      y: ((event.clientY - rect.top) / rect.height) * session.height,
+    };
   }
-
-  const currentZoom = () => Math.min(session.width, session.height) / session.crop.size;
 
   // ----- Dialog -----
   function openDialog(next) {
@@ -3930,10 +3960,9 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
     dialogError.textContent = '';
     saveButton.disabled = false;
     stageImage.src = session.previewUrl;
+    render();
     dialog.showModal();
-    stage.focus();
-    // The stage has its size only once the dialog is showing.
-    requestAnimationFrame(render);
+    box.focus();
   }
 
   dialog.addEventListener('close', () => {
@@ -3942,53 +3971,71 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
       if (typeof session.picture.close === 'function') session.picture.close();
     }
     session = null;
+    pointers.clear();
+    gesture = null;
     stageImage.removeAttribute('src');
     (recropButton.hidden ? fileInput : recropButton).focus();
   });
 
-  window.addEventListener('resize', () => {
-    if (session) render();
-  });
-
-  zoomInput.addEventListener('input', () => zoomTo(Number(zoomInput.value)));
-
-  // Drag with one pointer, pinch with two.
+  // ----- Pointer: drag the box, drag a corner, pinch to resize -----
+  // Pressing on the photo outside the box moves the box there first.
   const pointers = new Map();
-  let pinch = null;
+  let gesture = null;
+
+  function startGesture(event) {
+    const handle = event.target.closest('[data-avatar-crop-handle]');
+    const point = toPicture(event);
+    if (pointers.size >= 2) {
+      const [a, b] = [...pointers.values()];
+      gesture = { type: 'pinch', distance: Math.hypot(a.x - b.x, a.y - b.y) || 1, size: session.crop.size };
+    } else if (handle) {
+      gesture = { type: 'resize', corner: handle.dataset.avatarCropHandle };
+    } else {
+      if (!event.target.closest('[data-avatar-crop-box]')) {
+        update({ ...session.crop, x: point.x - session.crop.size / 2, y: point.y - session.crop.size / 2 });
+      }
+      gesture = { type: 'move', from: point, crop: { ...session.crop } };
+    }
+  }
 
   stage.addEventListener('pointerdown', (event) => {
-    if (!session) return;
+    if (!session || event.button > 0) return;
+    event.preventDefault();
     stage.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    stage.classList.add('is-dragging');
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y), zoom: currentZoom() };
-    }
+    startGesture(event);
   });
 
   stage.addEventListener('pointermove', (event) => {
-    const last = pointers.get(event.pointerId);
-    if (!session || !last) return;
-    const now = { x: event.clientX, y: event.clientY };
-    pointers.set(event.pointerId, now);
-
-    if (pointers.size >= 2 && pinch) {
+    if (!session || !gesture || !pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (gesture.type === 'pinch') {
+      if (pointers.size < 2) return;
       const [a, b] = [...pointers.values()];
-      const rect = stage.getBoundingClientRect();
-      const fx = ((a.x + b.x) / 2 - rect.left) / rect.width;
-      const fy = ((a.y + b.y) / 2 - rect.top) / rect.height;
-      zoomTo((pinch.zoom * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.distance, fx, fy);
+      resizeAroundCenter((gesture.size * Math.hypot(a.x - b.x, a.y - b.y)) / gesture.distance);
       return;
     }
-    const perPixel = session.crop.size / stage.clientWidth;
-    update({ ...session.crop, x: session.crop.x - (now.x - last.x) * perPixel, y: session.crop.y - (now.y - last.y) * perPixel });
+    const point = toPicture(event);
+    if (gesture.type === 'resize') {
+      const { crop } = session;
+      const { sx, sy } = cornerSign(gesture.corner);
+      const ax = sx > 0 ? crop.x : crop.x + crop.size;
+      const ay = sy > 0 ? crop.y : crop.y + crop.size;
+      resizeFrom(gesture.corner, Math.max(sx * (point.x - ax), sy * (point.y - ay)));
+    } else {
+      update({ ...gesture.crop, x: gesture.crop.x + point.x - gesture.from.x, y: gesture.crop.y + point.y - gesture.from.y });
+    }
   });
 
   function endPointer(event) {
-    pointers.delete(event.pointerId);
-    if (pointers.size < 2) pinch = null;
-    if (pointers.size === 0) stage.classList.remove('is-dragging');
+    if (!pointers.delete(event.pointerId)) return;
+    // Lifting one finger of a pinch carries on as a drag with the other.
+    if (pointers.size === 1 && gesture?.type === 'pinch') {
+      const [rest] = pointers.values();
+      gesture = { type: 'move', from: toPicture({ clientX: rest.x, clientY: rest.y }), crop: { ...session.crop } };
+    } else if (pointers.size === 0) {
+      gesture = null;
+    }
   }
   stage.addEventListener('pointerup', endPointer);
   stage.addEventListener('pointercancel', endPointer);
@@ -3996,21 +4043,29 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
   stage.addEventListener('wheel', (event) => {
     if (!session) return;
     event.preventDefault();
-    const rect = stage.getBoundingClientRect();
-    zoomTo(currentZoom() * Math.exp(-event.deltaY * 0.0015), (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+    resizeAroundCenter(session.crop.size * Math.exp(event.deltaY * 0.0015));
   }, { passive: false });
 
-  stage.addEventListener('keydown', (event) => {
+  // ----- Keyboard -----
+  // On the box: arrows move it, +/- resize it. On a corner: arrows resize from
+  // that corner, growing when they point away from the box. Shift for big steps.
+  const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+  box.addEventListener('keydown', (event) => {
     if (!session) return;
-    const step = session.crop.size * (event.shiftKey ? 0.1 : 0.02);
-    const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-    if (moves[event.key]) {
-      const [dx, dy] = moves[event.key];
-      update({ ...session.crop, x: session.crop.x + dx, y: session.crop.y + dy });
+    const step = Math.min(session.width, session.height) * (event.shiftKey ? 0.1 : 0.02);
+    const handle = event.target.closest('[data-avatar-crop-handle]');
+    const arrow = ARROWS[event.key];
+    if (arrow && handle) {
+      const { sx, sy } = cornerSign(handle.dataset.avatarCropHandle);
+      const grow = arrow[0] ? arrow[0] * sx : arrow[1] * sy;
+      resizeFrom(handle.dataset.avatarCropHandle, session.crop.size + grow * step);
+    } else if (arrow) {
+      update({ ...session.crop, x: session.crop.x + arrow[0] * step, y: session.crop.y + arrow[1] * step });
     } else if (event.key === '+' || event.key === '=') {
-      zoomTo(currentZoom() * 1.1);
+      resizeAroundCenter(session.crop.size + step);
     } else if (event.key === '-') {
-      zoomTo(currentZoom() / 1.1);
+      resizeAroundCenter(session.crop.size - step);
     } else {
       return;
     }

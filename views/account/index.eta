@@ -37,16 +37,18 @@
         <dialog class="avatar-crop-dialog" data-avatar-crop-dialog aria-labelledby="avatar-crop-title">
           <form method="dialog" class="avatar-crop-form">
             <h2 id="avatar-crop-title" class="account-section-title">Crop your photo</h2>
-            <p class="form-hint" id="avatar-crop-help">Drag the photo to move it, or use the arrow keys. Use the slider to zoom.</p>
-            <div class="avatar-crop-stage" data-avatar-crop-stage tabindex="0" role="group"
-              aria-label="Photo position" aria-describedby="avatar-crop-help">
+            <p class="form-hint" id="avatar-crop-help">Drag the box to move it, or a corner to resize it. Arrow keys work too.</p>
+            <div class="avatar-crop-stage" data-avatar-crop-stage>
               <img class="avatar-crop-image" data-avatar-crop-image alt="" draggable="false">
-              <span class="avatar-crop-ring" aria-hidden="true"></span>
+              <div class="avatar-crop-shade" aria-hidden="true"><span class="avatar-crop-ring" data-avatar-crop-ring></span></div>
+              <div class="avatar-crop-box" data-avatar-crop-box tabindex="0" role="group"
+                aria-label="Crop area" aria-describedby="avatar-crop-help">
+<% [['nw', 'top-left'], ['ne', 'top-right'], ['sw', 'bottom-left'], ['se', 'bottom-right']].forEach(function ([corner, name]) { %>
+                <button type="button" class="avatar-crop-handle avatar-crop-handle--<%= corner %>" data-avatar-crop-handle="<%= corner %>"
+                  aria-label="Resize from the <%= name %> corner" aria-describedby="avatar-crop-help"></button>
+<% }); %>
+              </div>
             </div>
-            <label class="avatar-crop-zoom">
-              <span>Zoom</span>
-              <input type="range" min="1" max="4" step="0.01" value="1" data-avatar-crop-zoom>
-            </label>
             <span class="field-error" data-avatar-crop-error role="alert"></span>
             <div class="form-footer">
               <button type="submit" class="form-submit" value="save" data-avatar-crop-save>Save</button>
