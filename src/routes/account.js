@@ -126,7 +126,7 @@ function renderOwnAvatars(user, { avatarColor = user.avatar_color, avatarVersion
   const common = { displayName: user.display_name, userId: user.id, avatarColor, avatarVersion };
   return {
     navHtml: eta.render('partials/avatar', { ...common, size: 'sm', id: 'avatar-nav' }),
-    accountHtml: eta.render('partials/avatar', { ...common, size: 'lg', id: 'avatar-account-header' }),
+    accountHtml: eta.render('partials/avatar', { ...common, size: 'xl', id: 'avatar-account-header' }),
   };
 }
 
