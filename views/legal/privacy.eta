@@ -2,7 +2,7 @@
     <div class="legal-page">
       <span class="section-label">Legal</span>
       <h1>Privacy Policy</h1>
-      <p class="legal-updated">Last updated: September 2, 2026</p>
+      <p class="legal-updated">Last updated: December 2, 2026</p>
 
       <p>The Greater Lowell Area Science-based Skeptics (GLASS) respects your privacy. This policy explains what
         personal data we collect through this website, why, how long we keep it, and the rights you have over it
@@ -29,6 +29,9 @@
           submissions in our own database.</li>
         <li><strong>Event RSVPs</strong> — if you mark yourself attending or not attending an event, and any optional
           note you add. This is only recorded if you use the RSVP buttons on an event.</li>
+        <li><strong>Profile photo</strong> — optional. If you upload one, your browser crops it to a small square
+          before sending it, which also strips hidden photo data such as location. We store only that small copy, in
+          our database.</li>
       </ul>
 
       <h2>Why we process it, and on what basis</h2>
@@ -41,6 +44,8 @@
         <li><strong>Keeping you logged in / account security</strong> — our legitimate interest in running a
           functioning, secure website (Art. 6(1)(f) GDPR).</li>
         <li><strong>Responding to contact form messages</strong> — your consent, given by submitting the form.</li>
+        <li><strong>Profile photo</strong> — your consent, given by uploading it. You can remove it any time from
+          your <a href="/account">account page</a> (Art. 6(1)(a) GDPR).</li>
         <li><strong>Event RSVPs</strong> — our legitimate interest in running the RSVP feature you choose to use, so
           members can coordinate around who's attending (Art. 6(1)(f) GDPR).</li>
       </ul>
@@ -55,7 +60,7 @@
         <li><strong>Namecheap Private Email</strong> — sends account verification, password-reset, and event
           reminder (including confirmation) emails.</li>
         <li><strong>Web3Forms</strong> — delivers contact form submissions to us by email.</li>
-        <li><strong>Turso</strong> — hosts our database (account records, sessions, tokens).</li>
+        <li><strong>Turso</strong> — hosts our database (account records, profile photos, sessions, tokens).</li>
       </ul>
       <p>We do not sell your data, and we don't share it with anyone for marketing purposes.</p>
 
@@ -68,6 +73,7 @@
         <li>An account that never verifies its email is automatically deleted after 30 days.</li>
         <li>RSVPs are kept until you change or clear your response, the event is deleted, or you delete your
           account.</li>
+        <li>A profile photo is kept until you remove or replace it, or delete your account.</li>
       </ul>
 
       <h2>Your rights</h2>

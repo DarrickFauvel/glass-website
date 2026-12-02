@@ -3742,3 +3742,154 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
   game.hidden = false;
   startRound(false);
 }());
+
+// ===== Avatar photo upload (/account) =====
+// Crops the chosen picture to a centered square, scales it to 256px and
+// re-encodes it in the browser before upload. Re-encoding also drops EXIF
+// data such as GPS position, and keeps each stored photo to a few tens of KB.
+// The server (src/routes/account.js) accepts only the WebP or JPEG this
+// produces and answers with freshly rendered nav and header avatars.
+(function () {
+  const controls = document.querySelector('[data-avatar-upload]');
+  if (!controls) return;
+
+  const SIZE = 256;
+  const MAX_INPUT_BYTES = 25 * 1024 * 1024;
+  const fileInput = controls.querySelector('[data-avatar-file]');
+  const label = controls.querySelector('[data-avatar-upload-label]');
+  const removeButton = controls.querySelector('[data-avatar-remove]');
+  const status = controls.querySelector('[data-avatar-status]');
+  const errorBox = controls.querySelector('[data-avatar-error]');
+
+  function setMessage(message, isError) {
+    status.textContent = isError ? '' : message;
+    errorBox.textContent = isError ? message : '';
+  }
+
+  function setBusy(busy) {
+    controls.setAttribute('aria-busy', busy ? 'true' : 'false');
+    fileInput.disabled = busy;
+    removeButton.disabled = busy;
+  }
+
+  function swapAvatar(id, html) {
+    const current = document.getElementById(id);
+    if (!current || !html) return;
+    const template = document.createElement('template');
+    template.innerHTML = html.trim();
+    const next = template.content.firstElementChild;
+    if (next) current.replaceWith(next);
+  }
+
+  function showPhotoState(hasPhoto) {
+    controls.toggleAttribute('data-has-photo', hasPhoto);
+    label.textContent = hasPhoto ? 'Change photo' : 'Upload photo';
+    removeButton.hidden = !hasPhoto;
+  }
+
+  async function decode(file) {
+    if ('createImageBitmap' in window) {
+      try {
+        return await createImageBitmap(file, { imageOrientation: 'from-image' });
+      } catch {
+        // Fall through to an <img>, which some browsers decode more formats with.
+      }
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+      await img.decode();
+      return img;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function toBlob(canvas, type) {
+    return new Promise((resolve) => canvas.toBlob(resolve, type, 0.85));
+  }
+
+  async function squareImage(file) {
+    const source = await decode(file);
+    const width = source.width || source.naturalWidth;
+    const height = source.height || source.naturalHeight;
+    const side = Math.min(width, height);
+    const canvas = document.createElement('canvas');
+    canvas.width = SIZE;
+    canvas.height = SIZE;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    // JPEG has no transparency; paint the page's cream behind a transparent PNG.
+    ctx.fillStyle = '#fdfaf6';
+    ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, SIZE, SIZE);
+    if (typeof source.close === 'function') source.close();
+
+    // Browsers without a WebP encoder hand back PNG instead; use JPEG then.
+    const webp = await toBlob(canvas, 'image/webp');
+    if (webp && webp.type === 'image/webp') return webp;
+    return toBlob(canvas, 'image/jpeg');
+  }
+
+  async function send(url, options, failMessage) {
+    const res = await fetch(url, { method: 'POST', credentials: 'same-origin', ...options });
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      // A non-JSON error page (for example the 413 for an oversized body).
+    }
+    if (!res.ok || !data) {
+      const fallback = res.status === 413 ? 'That photo is too large.' : failMessage;
+      throw new Error(data?.error || fallback);
+    }
+    swapAvatar('avatar-nav', data.navHtml);
+    swapAvatar('avatar-account-header', data.accountHtml);
+    showPhotoState(data.hasPhoto);
+  }
+
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    if (file.size > MAX_INPUT_BYTES) {
+      setMessage('That file is too large. Pick a picture under 25 MB.', true);
+      fileInput.value = '';
+      return;
+    }
+
+    setBusy(true);
+    setMessage('Saving…', false);
+    try {
+      let blob;
+      try {
+        blob = await squareImage(file);
+      } catch {
+        throw new Error("Couldn't read that picture. Try a JPEG or PNG photo.");
+      }
+      if (!blob) throw new Error("Couldn't read that picture. Try a JPEG or PNG photo.");
+      await send('/account/avatar', { headers: { 'Content-Type': blob.type }, body: blob }, "Couldn't save your photo. Please try again.");
+      setMessage('Photo saved.', false);
+    } catch (err) {
+      setMessage(err.message, true);
+    } finally {
+      fileInput.value = '';
+      setBusy(false);
+    }
+  });
+
+  removeButton.addEventListener('click', async () => {
+    setBusy(true);
+    setMessage('Removing…', false);
+    try {
+      await send('/account/avatar/delete', {}, "Couldn't remove your photo. Please try again.");
+      setMessage('Photo removed.', false);
+      fileInput.focus();
+    } catch (err) {
+      setMessage(err.message, true);
+    } finally {
+      setBusy(false);
+    }
+  });
+}());

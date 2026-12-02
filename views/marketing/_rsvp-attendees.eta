@@ -10,7 +10,7 @@
       <span class="rsvp-avatar-stack" aria-hidden="true">
 <% stack.forEach(function (a) { %>
         <span class="rsvp-stack-avatar" data-name="<%= a.displayName %>" data-comment="<%= a.comment || '' %>">
-          <%~ include("../partials/avatar", { displayName: a.displayName, userId: a.userId, avatarColor: a.avatarColor, size: 'sm' }) %>
+          <%~ include("../partials/avatar", { displayName: a.displayName, userId: a.userId, avatarColor: a.avatarColor, avatarVersion: a.avatarVersion, size: 'sm' }) %>
         </span>
 <% }); %>
 <% if (stackOverflow > 0) { %>
@@ -28,7 +28,7 @@
   <ul class="rsvp-attendee-list">
 <% it.attending.forEach(function (a) { %>
     <li>
-      <%~ include("../partials/avatar", { displayName: a.displayName, userId: a.userId, avatarColor: a.avatarColor, size: 'rsvp' }) %>
+      <%~ include("../partials/avatar", { displayName: a.displayName, userId: a.userId, avatarColor: a.avatarColor, avatarVersion: a.avatarVersion, size: 'rsvp' }) %>
       <span class="rsvp-attendee-text">
         <span class="rsvp-attendee-name"><%= a.displayName %><% if (a.isOrganizer) { %> <span class="rsvp-organizer-badge">Organizer</span><% } %></span>
 <% if (a.comment) { %>

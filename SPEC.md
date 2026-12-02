@@ -52,7 +52,7 @@ The homepage shows the next 3 active meetups and the 6 newest posts. A broken po
 | Login failure message | Always "Invalid email or password." |
 
 - Email verification is not required to log in or RSVP. It is required to receive reminders.
-- On `/account`, members can change name, display name, avatar color, email and password; manage reminders; download their data; and delete the account. Changing email or deleting the account requires the password.
+- On `/account`, members can change name, display name, avatar photo and color, email and password; manage reminders; download their data; and delete the account. Changing email or deleting the account requires the password.
 - Admin is the `users.is_admin` flag. There is no UI to grant it.
 
 ## Email
@@ -90,6 +90,7 @@ Turso (libSQL). IDs are text and timestamps are ISO strings. The exception is `e
 | `events` | Meetups and one-off events |
 | `event_reminders_sent` | One row per event and timing already sent |
 | `event_rsvps` | One row per event and member: status and comment |
+| `user_avatars` | Optional profile photo per member: a 256px WebP or JPEG, resized in the browser before upload |
 
 ## Routes
 
@@ -97,7 +98,7 @@ Turso (libSQL). IDs are text and timestamps are ISO strings. The exception is `e
 | --- | --- |
 | Public pages | `GET /`, `/about`, `/privacy`, `/credits`, `/events`, `/blog`, `/blog/:slug`, `/toolkit`, `/toolkit/quiz`, `/skeptics`, `/skeptics/:slug`, `/healthz` |
 | Auth | `GET`/`POST /register`, `/login`, `/forgot-password`, `/reset-password`; `GET /verify-email`, `/confirm-reminders` |
-| Logged in | `POST /logout`, `POST /rsvps/:eventId/:signalKey`, `GET /account`, `GET /account/export`, `POST /account/*` |
+| Logged in | `POST /logout`, `POST /rsvps/:eventId/:signalKey`, `GET /account`, `GET /account/export`, `GET /avatars/:userId`, `POST /account/*` |
 | Admin | `GET`/`POST /admin/events`, `GET /admin/events/:id/edit`, `POST /admin/events/:id` |
 
 ## Background jobs

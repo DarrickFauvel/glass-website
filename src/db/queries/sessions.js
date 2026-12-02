@@ -15,8 +15,10 @@ export async function createSession(userId) {
 
 export async function findSessionWithUser(sessionId) {
   const result = await getDb().execute({
-    sql: `SELECT sessions.expires_at AS session_expires_at, users.*
+    // avatar_updated_at is NULL when the member has no photo; the image bytes stay behind.
+    sql: `SELECT sessions.expires_at AS session_expires_at, users.*, user_avatars.updated_at AS avatar_updated_at
           FROM sessions JOIN users ON users.id = sessions.user_id
+          LEFT JOIN user_avatars ON user_avatars.user_id = users.id
           WHERE sessions.id = ?`,
     args: [sessionId],
   });

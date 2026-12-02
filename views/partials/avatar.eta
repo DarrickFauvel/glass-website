@@ -16,5 +16,12 @@
     tint = hash % 6;
   }
   const size = it.size || 'md';
+  // avatarVersion is the photo's updated_at, or empty when the member has no
+  // photo. It goes in the URL so a new upload is never served from cache.
+  const photoSrc = it.avatarVersion ? '/avatars/' + encodeURIComponent(it.userId) + '?v=' + encodeURIComponent(it.avatarVersion) : '';
 %>
+<% if (photoSrc) { %>
+<span<%~ it.id ? ' id="' + it.id + '"' : '' %> class="avatar avatar--<%= size %> avatar--photo avatar--tint-<%= tint %>" aria-hidden="true"><img src="<%= photoSrc %>" alt="" loading="lazy" decoding="async"></span>
+<% } else { %>
 <span<%~ it.id ? ' id="' + it.id + '"' : '' %> class="avatar avatar--<%= size %> avatar--tint-<%= tint %>" aria-hidden="true"><%= initials %></span>
+<% } %>
