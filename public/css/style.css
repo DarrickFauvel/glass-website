@@ -3606,12 +3606,12 @@ main {
 }
 
 /* The top band of an index card: a small crimson title and a line of
-   description, closed off by a crimson rule that runs edge to edge, like the
+   description, closed off by a thin crimson rule that runs edge to edge, like the
    printed line on a real card. */
 .account-section-head {
   margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) 1.25rem;
   padding: calc(var(--card-pad) * 0.85) var(--card-pad) 0.9rem;
-  border-bottom: 2px solid var(--crimson-glow);
+  border-bottom: 1px solid var(--crimson-glow);
 }
 
 .account-section-title {
@@ -3645,7 +3645,7 @@ main {
 }
 
 .account-section--danger .account-section-head {
-  border-bottom: 1.5px dashed var(--crimson);
+  border-bottom: 1px dashed var(--crimson-glow);
 }
 
 .account-badge {
