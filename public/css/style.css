@@ -5843,6 +5843,16 @@ main {
   overflow: hidden;
 }
 
+/* The tier-and-title line from markdown.js shows only in the compact view;
+   it's the first paragraph, so the rule below hides the full citation. */
+.article-prose .footnotes .footnote-compact {
+  display: none;
+}
+
+.article-prose .footnotes.is-compact li:not(:target) .footnote-compact {
+  display: -webkit-box;
+}
+
 .article-prose .footnotes.is-compact li:not(:target) p + p,
 .article-prose .footnotes.is-compact li:not(:target) .external-link,
 .article-prose .footnotes.is-compact li:not(:target) [data-footnote-backref] {

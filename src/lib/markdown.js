@@ -45,10 +45,27 @@ const externalLinks = {
 const FOOTNOTES_BLOCK =
   /<section class="footnotes" data-footnotes>\s*(<h2 id="footnote-label"[^>]*>[^<]*<\/h2>)\s*<ol>([\s\S]*?)<\/ol>\s*<\/section>/;
 
+// The compact view's line for one source: its tier label and its title, so
+// the title shows instead of the author list. The title is the first quoted
+// string (an article or chapter), else the first italic (a book or report).
+// A source with neither keeps its full first paragraph, clamped to a line.
+const FOOTNOTE_ITEM = /(<li id="footnote-[^"]+">\s*)<p>([\s\S]*?)<\/p>/g;
+
+function addCompactLine(items) {
+  return items.replace(FOOTNOTE_ITEM, (match, open, body) => {
+    const tier = body.match(/^\s*(<strong>[\s\S]*?<\/strong>)/)?.[1];
+    const title = body.match(/&quot;([\s\S]+?)&quot;/)?.[1] ?? body.match(/<em>([\s\S]+?)<\/em>/)?.[1];
+    if (!tier || !title) return match;
+    const cleanTitle = title.trim().replace(/[.,;:]$/, '');
+    return `${open}<p class="footnote-compact">${tier} ${cleanTitle}</p><p>${body}</p>`;
+  });
+}
+
 const compactFootnotes = {
   hooks: {
     postprocess(html) {
-      return html.replace(FOOTNOTES_BLOCK, (match, heading, items) => {
+      return html.replace(FOOTNOTES_BLOCK, (match, heading, rawItems) => {
+        const items = addCompactLine(rawItems);
         const count = (items.match(/<li id="footnote-/g) ?? []).length;
         const noun = count === 1 ? 'source' : 'sources';
         return `<section class="footnotes" data-footnotes>
