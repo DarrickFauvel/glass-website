@@ -3,7 +3,6 @@ title: "What Can a Chiropractor Actually Fix?"
 date: 2026-11-11
 summary: "For back pain, spinal manipulation helps about as much as other recommended treatments. Beyond that, the original theory and many of the wider health claims haven't held up."
 topic: chiropractic
-aiAssisted: true
 ---
 
 ## The claim

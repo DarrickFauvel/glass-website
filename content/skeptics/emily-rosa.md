@@ -5,7 +5,6 @@ bornApproximate: true
 role: "Student researcher"
 summary: "At nine, she designed a science fair test of whether therapeutic touch practitioners could feel a human energy field. The results ran in JAMA, and her test showed how simple a fair test can be."
 tools: [falsifiability, the-burden-of-proof, the-body-of-evidence-beats-a-single-study]
-aiAssisted: true
 picture:
   src: /images/skeptics/rosa-experiment.svg
   alt: "A sketch of the test: a practitioner's hands rest palms up through a tall screen, with towels over the arms, while the tester holds a hand above one of them, chosen by a coin flip"

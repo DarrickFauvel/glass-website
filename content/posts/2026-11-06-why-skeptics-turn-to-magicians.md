@@ -3,7 +3,6 @@ title: "Why Do Skeptics Keep Turning to Magicians?"
 date: 2026-11-06
 summary: "Scientists are trained to study nature, which doesn't try to trick them. Magicians are trained in how people get fooled, and that's why the two keep ending up in the same room."
 topic: magicians
-aiAssisted: true
 ---
 
 ## The claim

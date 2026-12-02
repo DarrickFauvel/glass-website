@@ -4,7 +4,6 @@ born: 1964
 role: "Astronomer and science writer"
 summary: "A Hubble astronomer known as the Bad Astronomer took apart a TV special claiming the Moon landings were faked, point by point, and went on to lead James Randi's foundation."
 tools: [the-burden-of-proof]
-aiAssisted: true
 picture:
   src: /images/skeptics/phil-plait.jpg
   alt: "Phil Plait, smiling, in a blue shirt and glasses, leaning over Neil Armstrong's white Apollo 11 spacesuit laid out on a table in a lab"

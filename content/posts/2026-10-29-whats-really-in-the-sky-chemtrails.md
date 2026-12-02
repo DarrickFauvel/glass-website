@@ -3,7 +3,6 @@ title: "What's Really in Those Trails? The Chemtrails Claim"
 date: 2026-10-29
 summary: "Some aircraft trails vanish in seconds; others spread across the sky for hours. That difference has a well-understood explanation, and atmospheric scientists who've examined the 'chemtrail' evidence agree on what it is."
 topic: chemtrails
-aiAssisted: true
 ---
 
 ## The claim

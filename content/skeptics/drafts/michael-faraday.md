@@ -5,7 +5,6 @@ died: 1867
 role: "Physicist and chemist"
 summary: "One of the great experimenters in the history of science built a simple lever that showed table-turners were pushing the table themselves, without knowing it."
 tools: [falsifiability, occams-razor]
-aiAssisted: true
 ---
 
 ## Who he was

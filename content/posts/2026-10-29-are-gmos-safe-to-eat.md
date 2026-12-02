@@ -3,7 +3,6 @@ title: "Are GMOs Safe to Eat?"
 date: 2026-10-29
 summary: "The public and scientists disagree more about GMO safety than almost any other science topic. Here's what the major reviews actually found, and which concerns about genetic engineering are legitimate."
 topic: gmos
-aiAssisted: true
 ---
 
 ## The claim

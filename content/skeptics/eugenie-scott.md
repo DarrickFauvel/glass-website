@@ -4,7 +4,6 @@ born: 1945
 role: "Anthropologist and science educator"
 summary: "A physical anthropologist who spent more than 26 years defending the teaching of evolution, and whose organization advised the plaintiffs in Kitzmiller v. Dover, the 2005 ruling against teaching intelligent design in public schools."
 tools: [false-dilemma, the-body-of-evidence-beats-a-single-study]
-aiAssisted: true
 picture:
   src: /images/skeptics/eugenie-scott.jpg
   alt: "Eugenie Scott, smiling, with grey hair and round glasses, wearing a floral top"

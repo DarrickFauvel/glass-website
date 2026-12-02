@@ -1,7 +1,6 @@
 ---
 title: "Spot the Fallacy"
 summary: "Ten short case files. Some contain a logical fallacy, and some are perfectly good reasoning. Can you tell which is which?"
-aiAssisted: true
 # Each round draws 10 cases: 2 sound, and 8 with no fallacy repeated.
 # `answer` and `distractors` are heading slugs from the "Logical fallacies"
 # section of content/toolkit.md, or `sound` for reasoning that holds up.

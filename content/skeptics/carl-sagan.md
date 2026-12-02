@@ -5,7 +5,6 @@ died: 1996
 role: "Astronomer and science communicator"
 summary: "The astronomer behind Cosmos co-founded the Committee for Skeptical Inquiry and gave everyone the Baloney Detection Kit, a set of tools for testing new ideas."
 tools: [carl-sagans-baloney-detection-kit, extraordinary-claims-require-extraordinary-evidence]
-aiAssisted: true
 picture:
   src: /images/skeptics/carl-sagan.jpg
   alt: "Black-and-white photo of Carl Sagan in a dark suit and tie, speaking into a microphone at a lectern"
