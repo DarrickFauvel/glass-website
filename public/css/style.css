@@ -5832,7 +5832,7 @@ main {
 .article-prose .footnotes.is-compact li {
   font-size: 0.82rem;
   line-height: 1.5;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.45rem;
 }
 
 .article-prose .footnotes.is-compact li:not(:target) p {
@@ -5843,10 +5843,76 @@ main {
   overflow: hidden;
 }
 
+/* The tier-and-title line from markdown.js shows only in the compact view;
+   it's the first paragraph, so the rule below hides the full citation. */
+.article-prose .footnotes .footnote-compact {
+  display: none;
+}
+
+/* Two lines, each cut to fit: type with authors and year, then the title
+   in smaller type. */
+.article-prose .footnotes.is-compact li:not(:target) p.footnote-compact {
+  display: block;
+  overflow: visible;
+}
+
+.article-prose .footnotes .footnote-compact-meta,
+.article-prose .footnotes .footnote-compact-title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.article-prose .footnotes .footnote-compact-title {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+
 .article-prose .footnotes.is-compact li:not(:target) p + p,
 .article-prose .footnotes.is-compact li:not(:target) .external-link,
 .article-prose .footnotes.is-compact li:not(:target) [data-footnote-backref] {
   display: none;
+}
+
+/* A long compact list shows about four sources and fades out below them, so
+   it's clear there are more. main.js adds .is-clipped only when the list is
+   actually taller than this. The fade is a mask, so it works on any theme. */
+.article-prose .footnotes.is-compact.is-clipped ol {
+  max-height: 11.5rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+
+.article-prose .footnotes-more {
+  display: block;
+  margin: 0.25rem auto 0;
+  min-height: 44px;
+  padding: 0 1rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--crimson);
+}
+
+.article-prose .footnotes-more::after {
+  content: ' \2193';
+}
+
+.article-prose .footnotes-more:hover {
+  text-decoration: underline;
+}
+
+.article-prose .footnotes-more:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 3px;
+  border-radius: 3px;
 }
 
 .article-prose .footnotes li {
