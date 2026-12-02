@@ -3382,28 +3382,36 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
 
 // ===== Compact References =====
 // The References list (src/lib/markdown.js) starts in a compact view, one
-// line per source, with a button to show it in full. Without JavaScript the
-// full list shows and the button stays hidden.
+// line per source. A long list also shows only its first few sources, fading
+// out below them, with a "Show all" button under the fade. Without JavaScript
+// the full list shows and both buttons stay hidden.
 (function () {
   const section = document.querySelector('.footnotes');
   const toggle = section?.querySelector('.footnotes-toggle');
   if (!toggle) return;
+  const more = section.querySelector('.footnotes-more');
+  const list = section.querySelector('ol');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let running = null;
 
   function setCompact(compact) {
     section.classList.toggle('is-compact', compact);
     toggle.setAttribute('aria-expanded', compact ? 'false' : 'true');
     toggle.textContent = compact ? 'Show full references' : 'Show less';
+    // Clip only a list that is actually taller than the faded view.
+    section.classList.add('is-clipped');
+    const clipped = compact && list.scrollHeight > list.clientHeight + 1;
+    section.classList.toggle('is-clipped', clipped);
+    if (more) {
+      more.hidden = !clipped;
+      more.setAttribute('aria-expanded', 'false');
+    }
   }
-
-  const list = section.querySelector('ol');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let running = null;
 
   // Animate the list's height from its old size to its new one, and fade the
   // list's contents in when it opens up.
-  function switchView() {
-    const compact = !section.classList.contains('is-compact');
-    if (reduceMotion.matches || !list.animate) {
+  function switchView(compact = !section.classList.contains('is-compact'), animate = true) {
+    if (!animate || reduceMotion.matches || !list.animate) {
       setCompact(compact);
       return;
     }
@@ -3423,9 +3431,40 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
     }
   }
 
-  toggle.addEventListener('click', switchView);
+  toggle.addEventListener('click', () => switchView());
+  more?.addEventListener('click', () => {
+    switchView(false);
+    // The button disappears; keep keyboard focus in the list's controls.
+    toggle.focus({ preventScroll: true });
+  });
+
+  // A footnote jump could land on a source hidden under the fade: open the
+  // full list first, then let the browser scroll to it.
+  function revealTarget() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id && document.getElementById(id);
+    if (target && list.contains(target) && section.classList.contains('is-clipped')) {
+      switchView(false, false);
+      target.scrollIntoView({ block: 'center' });
+    }
+  }
+
   setCompact(true);
   toggle.hidden = false;
+  window.addEventListener('hashchange', revealTarget);
+  // Following the same footnote twice changes no hash, so catch the click too.
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('a[href^="#footnote-"]')) setTimeout(revealTarget);
+  });
+  // Whether the list needs the fade depends on how its lines wrap.
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (section.classList.contains('is-compact')) setCompact(true);
+    }, 150);
+  });
+  revealTarget();
 }());
 
 // ===== Back to top =====

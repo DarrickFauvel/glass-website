@@ -58,6 +58,7 @@ ${heading}
 <button type="button" class="footnotes-toggle" aria-controls="footnotes-list" aria-expanded="true" hidden>Show less</button>
 </div>
 <ol id="footnotes-list">${items}</ol>
+<button type="button" class="footnotes-more" aria-controls="footnotes-list" aria-expanded="false" hidden>Show all ${count} ${noun}</button>
 </section>`;
       });
     },

@@ -5849,6 +5849,45 @@ main {
   display: none;
 }
 
+/* A long compact list shows about five sources and fades out below them, so
+   it's clear there are more. main.js adds .is-clipped only when the list is
+   actually taller than this. The fade is a mask, so it works on any theme. */
+.article-prose .footnotes.is-compact.is-clipped ol {
+  max-height: 8rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+
+.article-prose .footnotes-more {
+  display: block;
+  margin: 0.25rem auto 0;
+  min-height: 44px;
+  padding: 0 1rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--crimson);
+}
+
+.article-prose .footnotes-more::after {
+  content: ' \2193';
+}
+
+.article-prose .footnotes-more:hover {
+  text-decoration: underline;
+}
+
+.article-prose .footnotes-more:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
 .article-prose .footnotes li {
   font-size: 0.88rem;
   line-height: 1.65;
