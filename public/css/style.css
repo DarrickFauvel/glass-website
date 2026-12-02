@@ -490,6 +490,12 @@ nav a.nav-active::after {
   font-size: 1.3rem;
 }
 
+.avatar--xl {
+  width: clamp(4.5rem, 16vw, 5.75rem);
+  height: clamp(4.5rem, 16vw, 5.75rem);
+  font-size: clamp(1.6rem, 5.5vw, 2.1rem);
+}
+
 .avatar--rsvp {
   width: 2.6rem;
   height: 2.6rem;
@@ -606,10 +612,6 @@ nav a.nav-active::after {
 
 .avatar-photo-controls .field-error {
   flex-basis: 100%;
-}
-
-.avatar-color-hint {
-  margin-top: 1rem;
 }
 
 /* ===== AVATAR CROP DIALOG =====
@@ -3484,56 +3486,157 @@ main {
   border-color: var(--crimson);
 }
 
-/* ===== ACCOUNT PAGE ===== */
+/* ===== ACCOUNT PAGE =====
+   A taped member card on top (identity, photo, initials color), then plain
+   paper cards for each group of settings. */
 .account-shell {
   max-width: 640px;
   margin: 0 auto;
   padding: var(--page-padding-y) 0;
 }
 
-.account-shell h1 {
-  font-family: var(--font-display);
-  font-size: clamp(1.9rem, 4vw, 2.4rem);
-  font-weight: 600;
-  margin-bottom: 0.5rem;
+.account-kicker {
+  margin-bottom: 1.75rem;
 }
 
-.account-header-row {
+.member-card {
+  position: relative;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: clamp(1.5rem, 5vw, 2.25rem);
+  margin-bottom: clamp(2.25rem, 6vw, 3rem);
+  box-shadow: 0 2px 0 var(--border), 0 14px 32px rgba(28, 20, 16, 0.08);
+  transform: rotate(var(--card-tilt, -0.6deg));
+}
+
+.member-card .quiz-tape {
+  --tape-tilt: -3deg;
+}
+
+/* A hand-ruled line under the identity, like the top of an index card. */
+.member-card-top {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
-  margin-bottom: 2rem;
+  gap: clamp(1rem, 4vw, 1.5rem);
+  padding-bottom: 1.25rem;
+  border-bottom: 2px solid var(--crimson-glow);
+}
+
+.member-card-id {
+  min-width: 0;
+}
+
+.member-card-role {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--crimson);
+  margin: 0 0 0.25rem;
+}
+
+.member-card-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 6vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.member-card-since {
+  font-size: 0.85rem;
+  color: var(--ink-dim);
+  margin: 0.4rem 0 0;
+}
+
+.member-card-section {
+  padding-top: 1.25rem;
+}
+
+.member-card-section + .member-card-section {
+  margin-top: 1.25rem;
+  border-top: 1px dashed var(--border-hi);
+}
+
+.member-card-heading {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0 0 0.15rem;
+}
+
+.member-card-section .form-hint {
+  margin: 0;
 }
 
 .account-sections {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.5rem;
 }
 
 .account-section {
   background: var(--white);
   border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: clamp(1.5rem, 4vw, 2rem);
+  border-radius: 6px;
+  padding: clamp(1.35rem, 4vw, 1.9rem);
+  box-shadow: 0 1px 0 var(--border);
 }
 
-.account-section-title {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-dim);
+.account-section-head {
   margin-bottom: 1.25rem;
 }
 
+.account-section-title {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0;
+}
+
+/* Admin pages put the title straight in the card, without a header. */
+.account-section > .account-section-title {
+  margin-bottom: 1.25rem;
+}
+
+.account-section-desc {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-dim);
+  margin: 0.3rem 0 0;
+}
+
+/* Deliberately quieter than the other cards until it's needed. */
 .account-section--danger {
-  background: var(--crimson-pale);
-  border-color: var(--crimson);
+  background: transparent;
+  border: 1.5px dashed var(--crimson);
+  box-shadow: none;
 }
 
 .account-section--danger .account-section-title {
   color: var(--crimson);
+}
+
+.account-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--crimson);
+  border: 1px solid var(--crimson-glow);
+  background: var(--crimson-pale);
+  border-radius: 3px;
+  padding: 0.1rem 0.4rem;
+  margin-left: 0.4rem;
+  vertical-align: 0.1em;
+}
+
+.form-label-hint {
+  font-weight: 400;
+  color: var(--ink-dim);
 }
 
 .account-inline-form {
@@ -3547,11 +3650,18 @@ main {
 }
 
 .account-details > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.2rem 1rem;
   padding-bottom: 0.85rem;
   border-bottom: 1px solid var(--border);
+}
+
+@media (min-width: 560px) {
+  .account-details > div {
+    grid-template-columns: 8.5rem 1fr;
+    align-items: baseline;
+  }
 }
 
 .account-details > div:last-child {
@@ -3560,9 +3670,8 @@ main {
 }
 
 .account-details dt {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  letter-spacing: 0.06em;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-dim);
 }
@@ -3572,8 +3681,16 @@ main {
   align-items: baseline;
   flex-wrap: wrap;
   gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
   font-size: 0.95rem;
   color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* The Edit / Change link sits at the right end of its row. */
+.account-details dd > .account-inline-edit:last-child {
+  margin-left: auto;
 }
 
 .account-inline-edit-form {
@@ -3636,6 +3753,10 @@ main {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
 
 .account-inline-edit {
@@ -3663,6 +3784,15 @@ main {
 
 .account-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.account-action-button {
+  padding: 0.65rem 1.3rem;
+  min-height: 44px;
+  font-size: 0.92rem;
 }
 
 .account-danger-toggle {
@@ -3675,13 +3805,6 @@ main {
   padding: 0;
   cursor: pointer;
   text-decoration: underline;
-}
-
-.account-danger-copy {
-  font-size: 0.92rem;
-  color: var(--ink-mid);
-  line-height: 1.6;
-  margin: 0 0 1rem;
 }
 
 /* ===== ADMIN PAGES ===== */
