@@ -5832,7 +5832,7 @@ main {
 .article-prose .footnotes.is-compact li {
   font-size: 0.82rem;
   line-height: 1.5;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.45rem;
 }
 
 .article-prose .footnotes.is-compact li:not(:target) p {
@@ -5849,8 +5849,25 @@ main {
   display: none;
 }
 
-.article-prose .footnotes.is-compact li:not(:target) .footnote-compact {
-  display: -webkit-box;
+/* Two lines, each cut to fit: type with authors and year, then the title
+   in smaller type. */
+.article-prose .footnotes.is-compact li:not(:target) p.footnote-compact {
+  display: block;
+  overflow: visible;
+}
+
+.article-prose .footnotes .footnote-compact-meta,
+.article-prose .footnotes .footnote-compact-title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.article-prose .footnotes .footnote-compact-title {
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--ink-dim);
 }
 
 .article-prose .footnotes.is-compact li:not(:target) p + p,
@@ -5859,11 +5876,11 @@ main {
   display: none;
 }
 
-/* A long compact list shows about five sources and fades out below them, so
+/* A long compact list shows about four sources and fades out below them, so
    it's clear there are more. main.js adds .is-clipped only when the list is
    actually taller than this. The fade is a mask, so it works on any theme. */
 .article-prose .footnotes.is-compact.is-clipped ol {
-  max-height: 8rem;
+  max-height: 11.5rem;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
   mask-image: linear-gradient(to bottom, #000 45%, transparent);
