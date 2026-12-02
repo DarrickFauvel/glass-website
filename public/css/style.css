@@ -221,7 +221,9 @@ body {
   transform: translateY(0);
 }
 
-/* ===== HEADER ===== */
+/* ===== HEADER =====
+   This bare `header` selector styles every <header> element as the sticky
+   site bar, so page markup uses <div> for its own section headers. */
 header {
   position: sticky;
   top: 0;
