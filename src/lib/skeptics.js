@@ -74,7 +74,6 @@ async function loadSkeptic(filename, toolLabels) {
     lifespan: data.died ? `${born}–${data.died}` : `Born ${born}`,
     role: data.role,
     summary: data.summary,
-    aiAssisted: Boolean(data.aiAssisted),
     sourceCount,
     tools,
     picture: data.picture ?? null,

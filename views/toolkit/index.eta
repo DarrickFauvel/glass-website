@@ -67,9 +67,7 @@
       </div>
 
       <div class="article-footer">
-<% if (it.toolkit.aiAssisted) { %>
-        <p class="article-disclosure">Drafted with AI assistance and reviewed by GLASS organizers. Spot an error or a better source? <a href="/#contact">Let us know</a>.</p>
-<% } %>
+        <p class="article-disclosure">Spot an error or a better source? <a href="/#contact">Let us know</a>.</p>
         <a href="/toolkit/quiz" class="events-see-all-btn">Test yourself with Spot the Fallacy <span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
         <a href="/blog" class="events-see-all-btn">See these tools in action on the blog <span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
         <a href="/skeptics" class="events-see-all-btn">Meet the skeptics behind them <span class="btn-arrow" aria-hidden="true">&rarr;</span></a>

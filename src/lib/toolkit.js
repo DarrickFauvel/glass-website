@@ -51,7 +51,6 @@ export async function loadToolkit() {
   cached = {
     title: data.title,
     summary: data.summary,
-    aiAssisted: Boolean(data.aiAssisted),
     contents,
     html: structure(html),
   };

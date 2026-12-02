@@ -47,7 +47,6 @@ async function loadPost(filename) {
     title: data.title,
     summary: data.summary,
     topic: data.topic,
-    aiAssisted: Boolean(data.aiAssisted),
     // Each `[^n]:` footnote definition is one cited source.
     sourceCount: new Set(content.match(/^\[\^[^\]]+\]:/gm) ?? []).size,
     // YAML parses bare dates as UTC-midnight Date objects; keep the plain string.
