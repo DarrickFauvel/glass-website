@@ -36,6 +36,9 @@ const COLUMN_ADDITIONS = [
     column: 'avatar_color',
     ddl: 'ALTER TABLE users ADD COLUMN avatar_color INTEGER',
   },
+  { table: 'user_avatars', column: 'original_mime', ddl: 'ALTER TABLE user_avatars ADD COLUMN original_mime TEXT' },
+  { table: 'user_avatars', column: 'original', ddl: 'ALTER TABLE user_avatars ADD COLUMN original BLOB' },
+  { table: 'user_avatars', column: 'crop', ddl: 'ALTER TABLE user_avatars ADD COLUMN crop TEXT' },
 ];
 
 // Superseded by user_reminder_offsets / event_reminders_sent (multi-offset reminders) —

@@ -29,9 +29,10 @@
           submissions in our own database.</li>
         <li><strong>Event RSVPs</strong> — if you mark yourself attending or not attending an event, and any optional
           note you add. This is only recorded if you use the RSVP buttons on an event.</li>
-        <li><strong>Profile photo</strong> — optional. If you upload one, your browser crops it to a small square
-          before sending it, which also strips hidden photo data such as location. We store only that small copy, in
-          our database.</li>
+        <li><strong>Profile photo</strong> — optional. If you upload one, your browser shrinks it before sending it,
+          which also strips hidden photo data such as location. We store two copies in our database: the whole
+          picture, at most 1600 pixels across, so you can change the crop later, and the small square you chose as your
+          avatar. Other members only ever see the small square.</li>
       </ul>
 
       <h2>Why we process it, and on what basis</h2>
@@ -73,7 +74,7 @@
         <li>An account that never verifies its email is automatically deleted after 30 days.</li>
         <li>RSVPs are kept until you change or clear your response, the event is deleted, or you delete your
           account.</li>
-        <li>A profile photo is kept until you remove or replace it, or delete your account.</li>
+        <li>A profile photo, both copies, is kept until you remove or replace it, or delete your account.</li>
       </ul>
 
       <h2>Your rights</h2>

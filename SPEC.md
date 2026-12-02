@@ -90,7 +90,7 @@ Turso (libSQL). IDs are text and timestamps are ISO strings. The exception is `e
 | `events` | Meetups and one-off events |
 | `event_reminders_sent` | One row per event and timing already sent |
 | `event_rsvps` | One row per event and member: status and comment |
-| `user_avatars` | Optional profile photo per member: a 256px WebP or JPEG, resized in the browser before upload |
+| `user_avatars` | Optional profile photo per member: the 256px square everyone sees, the member's uncropped picture (at most 1600px, owner-only, for re-cropping) and the crop box. All resized in the browser before upload |
 
 ## Routes
 
@@ -98,7 +98,7 @@ Turso (libSQL). IDs are text and timestamps are ISO strings. The exception is `e
 | --- | --- |
 | Public pages | `GET /`, `/about`, `/privacy`, `/credits`, `/events`, `/blog`, `/blog/:slug`, `/toolkit`, `/toolkit/quiz`, `/skeptics`, `/skeptics/:slug`, `/healthz` |
 | Auth | `GET`/`POST /register`, `/login`, `/forgot-password`, `/reset-password`; `GET /verify-email`, `/confirm-reminders` |
-| Logged in | `POST /logout`, `POST /rsvps/:eventId/:signalKey`, `GET /account`, `GET /account/export`, `GET /avatars/:userId`, `POST /account/*` |
+| Logged in | `POST /logout`, `POST /rsvps/:eventId/:signalKey`, `GET /account`, `GET /account/export`, `GET /avatars/:userId`, `GET /account/avatar/original`, `POST /account/*` |
 | Admin | `GET`/`POST /admin/events`, `GET /admin/events/:id/edit`, `POST /admin/events/:id` |
 
 ## Background jobs

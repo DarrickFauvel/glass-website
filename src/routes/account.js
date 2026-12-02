@@ -1,4 +1,5 @@
-import express, { Router } from 'express';
+import { Router } from 'express';
+import { Readable } from 'node:stream';
 import { startSSE, patchSignals, patchElements, redirectClient } from '../middleware/datastar.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { hashPassword, verifyPassword } from '../services/auth.js';
@@ -14,7 +15,14 @@ import {
   updateAvatarColor,
 } from '../db/queries/users.js';
 import { getUserReminderOffsets, setUserReminderOffsets } from '../db/queries/reminderOffsets.js';
-import { getAvatar, setAvatar, deleteAvatar } from '../db/queries/avatars.js';
+import {
+  getAvatar,
+  getAvatarOriginal,
+  getAvatarCropInfo,
+  saveAvatar,
+  recropAvatar,
+  deleteAvatar,
+} from '../db/queries/avatars.js';
 import { createReminderConfirmationToken, createVerificationToken } from '../db/queries/tokens.js';
 import { sendReminderConfirmationEmail, sendVerificationEmail } from '../services/email.js';
 import { REMINDER_OFFSET_OPTIONS } from '../lib/reminderOffsets.js';
@@ -40,8 +48,11 @@ accountRouter.get('/account', requireAuth, async (req, res) => {
     reminderPrefsSignal[`d${option.days}`] = selectedOffsets.includes(option.days);
   }
 
+  const avatarCrop = req.user.avatar_updated_at ? await getAvatarCropInfo(req.user.id) : { hasOriginal: false, crop: null };
+
   res.render('account/index', {
     user: req.user,
+    avatarCrop,
     offsetOptions: REMINDER_OFFSET_OPTIONS,
     reminderPrefsSignalsJson: JSON.stringify({ reminderPrefs: reminderPrefsSignal }),
   });
@@ -53,6 +64,8 @@ accountRouter.get('/account/export', requireAuth, async (req, res) => {
     req.user;
   const reminderOffsetDays = await getUserReminderOffsets(req.user.id);
   const avatar = await getAvatar(req.user.id);
+  const avatarOriginal = await getAvatarOriginal(req.user.id);
+  const dataUrl = (mime, bytes) => `data:${mime};base64,${Buffer.from(bytes).toString('base64')}`;
   res.setHeader('Content-Disposition', 'attachment; filename="glass-account-data.json"');
   res.json({
     id,
@@ -60,7 +73,9 @@ accountRouter.get('/account/export', requireAuth, async (req, res) => {
     name,
     displayName: display_name,
     avatarColor: req.user.avatar_color,
-    avatarPhoto: avatar ? `data:${avatar.mime};base64,${Buffer.from(avatar.image).toString('base64')}` : null,
+    avatarPhoto: avatar ? dataUrl(avatar.mime, avatar.image) : null,
+    avatarPhotoOriginal: avatarOriginal ? dataUrl(avatarOriginal.original_mime, avatarOriginal.original) : null,
+    avatarPhotoCrop: avatarOriginal?.crop ? JSON.parse(avatarOriginal.crop) : null,
     emailVerified: Boolean(email_verified),
     reminderOffsetDays,
     reminderConfirmedAt: reminder_confirmed_at,
@@ -131,12 +146,17 @@ accountRouter.post('/account/avatar-color/:index', requireAuth, async (req, res)
 });
 
 // ----- Profile photos -----
-// The browser crops and resizes to a 256px square and re-encodes before
-// upload (public/js/main.js, "Avatar photo upload"), which also drops EXIF
+// The browser does all image work (public/js/main.js, "Avatar photo upload"):
+// it scales the member's picture to at most 1600px, lets them pick a square
+// crop, and draws that crop at 256px. Both are re-encoded, which drops EXIF
 // data such as GPS. The server only accepts the two formats that encoder
 // produces, checked by their magic bytes rather than the declared type.
 const AVATAR_MAX_BYTES = 200 * 1024;
-const AVATAR_TYPES = ['image/webp', 'image/jpeg'];
+const ORIGINAL_MAX_BYTES = 1024 * 1024;
+const ORIGINAL_MAX_SIDE = 1600;
+// The whole multipart request: both images plus field overhead.
+const UPLOAD_MAX_BYTES = AVATAR_MAX_BYTES + ORIGINAL_MAX_BYTES + 16 * 1024;
+const NOT_AN_IMAGE = "That file isn't a supported image. Try a JPEG or PNG photo.";
 
 function sniffImageType(buf) {
   if (buf.length >= 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
@@ -144,6 +164,48 @@ function sniffImageType(buf) {
   }
   if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
   return null;
+}
+
+/** A crop box {x, y, size} in the original's pixels, or null if malformed. */
+function parseCrop(raw) {
+  let crop;
+  try {
+    crop = JSON.parse(String(raw ?? ''));
+  } catch {
+    return null;
+  }
+  const { x, y, size } = crop ?? {};
+  const ok = [x, y, size].every(Number.isFinite) && x >= 0 && y >= 0 && size >= 1 &&
+    x + size <= ORIGINAL_MAX_SIDE + 1 && y + size <= ORIGINAL_MAX_SIDE + 1;
+  return ok ? { x, y, size } : null;
+}
+
+/**
+ * Reads a multipart/form-data body with the platform's own parser. Express
+ * has none built in, and this avoids a dependency. Bodies without a declared
+ * length or over the cap are refused before any of it is read; Node's HTTP
+ * parser stops the body at the declared length.
+ */
+async function readFormData(req) {
+  const length = Number(req.headers['content-length']);
+  if (!Number.isFinite(length) || length > UPLOAD_MAX_BYTES) return { tooLarge: true };
+  const request = new Request('http://localhost/', {
+    method: 'POST',
+    headers: { 'content-type': req.headers['content-type'] ?? '' },
+    body: Readable.toWeb(req),
+    duplex: 'half',
+  });
+  try {
+    return { form: await request.formData() };
+  } catch {
+    return { form: null };
+  }
+}
+
+async function fileBytes(form, name) {
+  const file = form.get(name);
+  if (!file || typeof file === 'string') return null;
+  return Buffer.from(await file.arrayBuffer());
 }
 
 // Members only, matching the privacy page: avatars are visible to logged-in
@@ -161,25 +223,55 @@ accountRouter.get('/avatars/:userId', requireAuth, async (req, res) => {
   res.send(Buffer.from(avatar.image));
 });
 
-accountRouter.post(
-  '/account/avatar',
-  requireAuth,
-  express.raw({ type: AVATAR_TYPES, limit: AVATAR_MAX_BYTES }),
-  async (req, res) => {
-    const body = Buffer.isBuffer(req.body) ? req.body : null;
-    const mime = body && sniffImageType(body);
-    if (!mime) {
-      return res.status(400).json({ error: "That file isn't a supported image. Try a JPEG or PNG photo." });
-    }
+// The member's own uncropped picture, for the re-crop dialog. Nobody else's.
+accountRouter.get('/account/avatar/original', requireAuth, async (req, res) => {
+  const avatar = await getAvatarOriginal(req.user.id);
+  if (!avatar) return res.status(404).end();
+  res.set({
+    'Content-Type': avatar.original_mime,
+    'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'",
+  });
+  res.send(Buffer.from(avatar.original));
+});
 
-    const avatarVersion = await setAvatar(req.user.id, mime, body);
-    res.json({ hasPhoto: true, ...renderOwnAvatars(req.user, { avatarVersion }) });
-  },
-);
+// Fields: `avatar` (the 256px square), `crop` (JSON), and `original` (the
+// whole picture) when it's a new picture. Without `original` it's a re-crop
+// of the picture already on file, which stays unchanged.
+accountRouter.post('/account/avatar', requireAuth, async (req, res) => {
+  const { form, tooLarge } = await readFormData(req);
+  if (tooLarge) return res.status(413).json({ error: 'That photo is too large.' });
+  if (!form) return res.status(400).json({ error: NOT_AN_IMAGE });
+
+  const image = await fileBytes(form, 'avatar');
+  const original = await fileBytes(form, 'original');
+  if ((image && image.length > AVATAR_MAX_BYTES) || (original && original.length > ORIGINAL_MAX_BYTES)) {
+    return res.status(413).json({ error: 'That photo is too large.' });
+  }
+  const mime = image && sniffImageType(image);
+  if (!mime) return res.status(400).json({ error: NOT_AN_IMAGE });
+  const crop = parseCrop(form.get('crop'));
+  if (!crop) return res.status(400).json({ error: "Couldn't save that crop. Please try again." });
+
+  let avatarVersion;
+  if (original) {
+    const originalMime = sniffImageType(original);
+    if (!originalMime) return res.status(400).json({ error: NOT_AN_IMAGE });
+    avatarVersion = await saveAvatar(req.user.id, { mime, image, originalMime, original, crop });
+  } else {
+    avatarVersion = await recropAvatar(req.user.id, { mime, image, crop });
+    if (!avatarVersion) {
+      return res.status(409).json({ error: 'Your photo has changed since this page loaded. Please reload and try again.' });
+    }
+  }
+
+  res.json({ hasPhoto: true, hasOriginal: true, crop, ...renderOwnAvatars(req.user, { avatarVersion }) });
+});
 
 accountRouter.post('/account/avatar/delete', requireAuth, async (req, res) => {
   await deleteAvatar(req.user.id);
-  res.json({ hasPhoto: false, ...renderOwnAvatars(req.user, { avatarVersion: null }) });
+  res.json({ hasPhoto: false, hasOriginal: false, crop: null, ...renderOwnAvatars(req.user, { avatarVersion: null }) });
 });
 
 accountRouter.post('/account/email', requireAuth, async (req, res) => {

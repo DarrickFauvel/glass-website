@@ -460,6 +460,7 @@ nav a.nav-active::after {
    a member's identity color stays constant across light/dark mode, matching
    the white initials text contrast we've verified against each one. */
 .avatar {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -535,6 +536,18 @@ nav a.nav-active::after {
   outline-offset: 3px;
 }
 
+/* A hairline inside the edge, so a photo (or a dark tint in dark mode) never
+   melts into the page. --border-hi flips with the theme. It's an overlay
+   rather than a border so it sits on top of a photo and adds no size. */
+.avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border-hi);
+  pointer-events: none;
+}
+
 /* A member's photo fills the circle. The tint stays underneath so a slow or
    failed image load still shows a colored disc rather than a hole. */
 .avatar--photo {
@@ -597,6 +610,108 @@ nav a.nav-active::after {
 
 .avatar-color-hint {
   margin-top: 1rem;
+}
+
+/* ===== AVATAR CROP DIALOG =====
+   A paper card like the other dialogs, but deliberately not tilted: the
+   photo has to move exactly the way the pointer drags it. */
+.avatar-crop-dialog {
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 1.5rem 1.5rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(28, 20, 16, 0.22);
+  overflow: visible;
+}
+
+.avatar-crop-dialog::before {
+  content: '';
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  width: 6rem;
+  height: 1.4rem;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(228, 220, 208, 0.85);
+  box-shadow: 0 1px 2px rgba(28, 20, 16, 0.12);
+}
+
+.avatar-crop-dialog::backdrop {
+  background: rgba(28, 20, 16, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.avatar-crop-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.avatar-crop-form .account-section-title {
+  margin: 0;
+}
+
+/* The stage is the crop: whatever shows inside the square is saved. The ring
+   previews the round avatar, and the corners outside it are dimmed. */
+.avatar-crop-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--cream-3);
+  border-radius: 4px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.avatar-crop-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.avatar-crop-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.avatar-crop-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 100vmax rgba(28, 20, 16, 0.45);
+  outline: 2px solid var(--white);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+
+.avatar-crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--ink-mid);
+}
+
+.avatar-crop-zoom input {
+  flex: 1;
+  accent-color: var(--crimson);
+  min-height: 44px;
+}
+
+.avatar-crop-form .form-footer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
 /* ===== NAV AUTH STATE ===== */
