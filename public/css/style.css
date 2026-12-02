@@ -221,7 +221,9 @@ body {
   transform: translateY(0);
 }
 
-/* ===== HEADER ===== */
+/* ===== HEADER =====
+   This bare `header` selector styles every <header> element as the sticky
+   site bar, so page markup uses <div> for its own section headers. */
 header {
   position: sticky;
   top: 0;
@@ -659,7 +661,14 @@ nav a.nav-active::after {
   overflow-y: auto;
 }
 
+/* The dialog's own heading, not a card label. */
 .avatar-crop-form .account-section-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
   margin: 0;
 }
 
@@ -3559,11 +3568,16 @@ main {
   border-top: 1px dashed var(--border-hi);
 }
 
+/* Same small capitals as the settings cards' titles, in ink rather than
+   crimson: these are sub-headings within the member card. */
 .member-card-heading {
   font-family: var(--font-body);
-  font-size: 0.95rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  margin: 0 0 0.15rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+  margin: 0 0 0.3rem;
 }
 
 .member-card-section .form-hint {
@@ -3576,24 +3590,43 @@ main {
   gap: 1.5rem;
 }
 
+/* Each card is its own sheet of paper: a clear hairline edge (visible in
+   both themes) and a soft shadow that lifts it off the page. Dark mode needs
+   a deeper shadow, since a faint one disappears on the dark page. */
 .account-section {
+  --card-pad: clamp(1.35rem, 4vw, 1.9rem);
+  --card-edge: rgba(28, 20, 16, 0.24);
+  /* A firm 2px "stack" line under the sheet, then a softer cast shadow. */
+  --card-shadow: 0 2px 0 rgba(28, 20, 16, 0.07), 0 2px 4px rgba(28, 20, 16, 0.08), 0 16px 32px -10px rgba(28, 20, 16, 0.26);
   background: var(--white);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-edge);
   border-radius: 6px;
-  padding: clamp(1.35rem, 4vw, 1.9rem);
-  box-shadow: 0 1px 0 var(--border);
+  padding: var(--card-pad);
+  box-shadow: var(--card-shadow);
 }
 
+[data-theme="dark"] .account-section {
+  --card-edge: rgba(237, 228, 216, 0.26);
+  --card-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.45), 0 18px 36px -10px rgba(0, 0, 0, 0.7);
+}
+
+/* The top band of an index card: a small crimson title and a line of
+   description, closed off by a thin crimson rule that runs edge to edge, like the
+   printed line on a real card. */
 .account-section-head {
-  margin-bottom: 1.25rem;
+  margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) 1.25rem;
+  padding: calc(var(--card-pad) * 0.85) var(--card-pad) 0.9rem;
+  border-bottom: 1px solid var(--crimson-glow);
 }
 
 .account-section-title {
-  font-family: var(--font-display);
-  font-size: 1.55rem;
-  font-weight: 600;
-  line-height: 1.15;
-  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--crimson);
   margin: 0;
 }
 
@@ -3605,8 +3638,8 @@ main {
 .account-section-desc {
   font-size: 0.9rem;
   line-height: 1.55;
-  color: var(--ink-dim);
-  margin: 0.3rem 0 0;
+  color: var(--ink-mid);
+  margin: 0.35rem 0 0;
 }
 
 /* Deliberately quieter than the other cards until it's needed. */
@@ -3616,8 +3649,8 @@ main {
   box-shadow: none;
 }
 
-.account-section--danger .account-section-title {
-  color: var(--crimson);
+.account-section--danger .account-section-head {
+  border-bottom: 1px dashed var(--crimson-glow);
 }
 
 .account-badge {
