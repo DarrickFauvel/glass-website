@@ -1,6 +1,6 @@
 // GLASS — Service Worker
 
-const CACHE = 'glass-v136';
+const CACHE = 'glass-v137';
 const ASSETS = [
   '/',
   '/css/style.css',
