@@ -1,13 +1,3 @@
-  <main id="main-content">
-    <div class="account-shell">
-      <div class="account-header-row">
-        <%~ include("../partials/avatar", { displayName: it.user.display_name, userId: it.user.id, avatarColor: it.user.avatar_color, avatarVersion: it.user.avatar_updated_at, size: 'lg', id: 'avatar-account-header' }) %>
-        <div>
-          <h1>Your Account</h1>
-          <p class="auth-subtitle">Manage your profile, notifications, and security settings.</p>
-        </div>
-      </div>
-
 <%
   let currentTint = it.user.avatar_color;
   if (currentTint === null || currentTint === undefined) {
@@ -15,64 +5,95 @@
     for (const ch of String(it.user.id)) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
     currentTint = hash % 6;
   }
+  const hasPhoto = Boolean(it.user.avatar_updated_at);
+  const joined = it.user.created_at ? new Date(it.user.created_at) : null;
+  const memberSince = joined && !Number.isNaN(joined.getTime())
+    ? joined.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+    : '';
 %>
-      <div class="account-section">
-        <h2 class="account-section-title">Avatar</h2>
-        <p class="form-hint">Add a photo, or pick a color for your initials. Only logged-in members see your avatar.</p>
-        <% /* Plain JS rather than Datastar: the photo is resized and cropped in the
-             browser before upload (public/js/main.js, "Avatar photo upload"). */ %>
-<% const hasPhoto = Boolean(it.user.avatar_updated_at); %>
-        <div class="avatar-photo-controls" data-avatar-upload<%~ hasPhoto ? ' data-has-photo' : '' %>
-          data-crop="<%= JSON.stringify(it.avatarCrop.crop) %>">
-          <label class="form-submit form-submit--ghost avatar-upload-button">
-            <span data-avatar-upload-label><%= hasPhoto ? 'Change photo' : 'Upload photo' %></span>
-            <input type="file" accept="image/*" class="avatar-upload-input" data-avatar-file>
-          </label>
-          <button type="button" class="account-inline-edit" data-avatar-recrop<%~ it.avatarCrop.hasOriginal ? '' : ' hidden' %>>Adjust crop</button>
-          <button type="button" class="account-inline-edit" data-avatar-remove<%~ hasPhoto ? '' : ' hidden' %>>Remove photo</button>
-          <span class="form-hint avatar-upload-status" data-avatar-status role="status" aria-live="polite"></span>
-          <span class="field-error" data-avatar-error role="alert"></span>
+  <main id="main-content">
+    <% /* profileName lives up here so the name on the member card follows an edit in Profile. */ %>
+    <div class="account-shell"
+      data-signals="{profileName: {value: <%= JSON.stringify(it.user.display_name) %>, editing: false, submitting: false, error: ''}}">
+      <p class="section-label account-kicker">Your account</p>
+
+      <section class="member-card" aria-labelledby="member-card-name">
+        <span class="quiz-tape" aria-hidden="true"></span>
+        <div class="member-card-top">
+          <%~ include("../partials/avatar", { displayName: it.user.display_name, userId: it.user.id, avatarColor: it.user.avatar_color, avatarVersion: it.user.avatar_updated_at, size: 'xl', id: 'avatar-account-header' }) %>
+          <div class="member-card-id">
+            <p class="member-card-role">GLASS member<%= it.user.is_admin ? ' · Organizer' : '' %></p>
+            <h1 id="member-card-name" class="member-card-name" data-text="$profileName.value"><%= it.user.display_name %></h1>
+<% if (memberSince) { %>
+            <p class="member-card-since">Member since <time datetime="<%= joined.toISOString() %>"><%= memberSince %></time></p>
+<% } %>
+          </div>
         </div>
 
-        <dialog class="avatar-crop-dialog" data-avatar-crop-dialog aria-labelledby="avatar-crop-title">
-          <form method="dialog" class="avatar-crop-form">
-            <h2 id="avatar-crop-title" class="account-section-title">Crop your photo</h2>
-            <p class="form-hint" id="avatar-crop-help">Drag the box to move it, or a corner to resize it. Arrow keys work too.</p>
-            <div class="avatar-crop-stage" data-avatar-crop-stage>
-              <img class="avatar-crop-image" data-avatar-crop-image alt="" draggable="false">
-              <div class="avatar-crop-shade" aria-hidden="true"><span class="avatar-crop-ring" data-avatar-crop-ring></span></div>
-              <div class="avatar-crop-box" data-avatar-crop-box tabindex="0" role="group"
-                aria-label="Crop area" aria-describedby="avatar-crop-help">
-<% [['nw', 'top-left'], ['ne', 'top-right'], ['sw', 'bottom-left'], ['se', 'bottom-right']].forEach(function ([corner, name]) { %>
-                <button type="button" class="avatar-crop-handle avatar-crop-handle--<%= corner %>" data-avatar-crop-handle="<%= corner %>"
-                  aria-label="Resize from the <%= name %> corner" aria-describedby="avatar-crop-help"></button>
-<% }); %>
-              </div>
-            </div>
-            <span class="field-error" data-avatar-crop-error role="alert"></span>
-            <div class="form-footer">
-              <button type="submit" class="form-submit" value="save" data-avatar-crop-save>Save</button>
-              <button type="submit" class="account-inline-edit" value="cancel" formnovalidate>Cancel</button>
-            </div>
-          </form>
-        </dialog>
-        <p class="form-hint avatar-color-hint">Initials color, shown when you have no photo:</p>
-        <div class="avatar-color-picker" role="radiogroup" aria-label="Avatar color">
-<% for (let tintIndex = 0; tintIndex < 6; tintIndex++) { %>
-          <input type="radio" id="avatar-tint-<%= tintIndex %>" name="avatarColorPick" value="<%= tintIndex %>"
-            class="avatar-swatch-input"<%~ currentTint === tintIndex ? ' checked' : '' %>
-            data-on:change="@post('/account/avatar-color/<%= tintIndex %>')">
-          <label for="avatar-tint-<%= tintIndex %>" class="avatar-swatch avatar--tint-<%= tintIndex %>" aria-label="Color <%= tintIndex + 1 %>"></label>
-<% } %>
+        <div class="member-card-section">
+          <h2 class="member-card-heading">Photo</h2>
+          <p class="form-hint">Only logged-in members see your avatar.</p>
+          <% /* Plain JS rather than Datastar: the photo is resized and cropped in the
+               browser before upload (public/js/main.js, "Avatar photo upload"). */ %>
+          <div class="avatar-photo-controls" data-avatar-upload<%~ hasPhoto ? ' data-has-photo' : '' %>
+            data-crop="<%= JSON.stringify(it.avatarCrop.crop) %>">
+            <label class="form-submit form-submit--ghost avatar-upload-button">
+              <span data-avatar-upload-label><%= hasPhoto ? 'Change photo' : 'Upload photo' %></span>
+              <input type="file" accept="image/*" class="avatar-upload-input" data-avatar-file>
+            </label>
+            <button type="button" class="account-inline-edit" data-avatar-recrop<%~ it.avatarCrop.hasOriginal ? '' : ' hidden' %>>Adjust crop</button>
+            <button type="button" class="account-inline-edit" data-avatar-remove<%~ hasPhoto ? '' : ' hidden' %>>Remove photo</button>
+            <span class="form-hint avatar-upload-status" data-avatar-status role="status" aria-live="polite"></span>
+            <span class="field-error" data-avatar-error role="alert"></span>
+          </div>
+
         </div>
-      </div>
+
+        <div class="member-card-section">
+          <h2 class="member-card-heading">Initials color</h2>
+          <p class="form-hint">Shown when you have no photo.</p>
+          <div class="avatar-color-picker" role="radiogroup" aria-label="Avatar color">
+<% for (let tintIndex = 0; tintIndex < 6; tintIndex++) { %>
+            <input type="radio" id="avatar-tint-<%= tintIndex %>" name="avatarColorPick" value="<%= tintIndex %>"
+              class="avatar-swatch-input"<%~ currentTint === tintIndex ? ' checked' : '' %>
+              data-on:change="@post('/account/avatar-color/<%= tintIndex %>')">
+            <label for="avatar-tint-<%= tintIndex %>" class="avatar-swatch avatar--tint-<%= tintIndex %>" aria-label="Color <%= tintIndex + 1 %>"></label>
+<% } %>
+          </div>
+        </div>
+      </section>
+
+      <dialog class="avatar-crop-dialog" data-avatar-crop-dialog aria-labelledby="avatar-crop-title">
+        <form method="dialog" class="avatar-crop-form">
+          <h2 id="avatar-crop-title" class="account-section-title">Crop your photo</h2>
+          <p class="form-hint" id="avatar-crop-help">Drag the box to move it, or a corner to resize it. Arrow keys work too.</p>
+          <div class="avatar-crop-stage" data-avatar-crop-stage>
+            <img class="avatar-crop-image" data-avatar-crop-image alt="" draggable="false">
+            <div class="avatar-crop-shade" aria-hidden="true"><span class="avatar-crop-ring" data-avatar-crop-ring></span></div>
+            <div class="avatar-crop-box" data-avatar-crop-box tabindex="0" role="group"
+              aria-label="Crop area" aria-describedby="avatar-crop-help">
+<% [['nw', 'top-left'], ['ne', 'top-right'], ['sw', 'bottom-left'], ['se', 'bottom-right']].forEach(function ([corner, name]) { %>
+              <button type="button" class="avatar-crop-handle avatar-crop-handle--<%= corner %>" data-avatar-crop-handle="<%= corner %>"
+                aria-label="Resize from the <%= name %> corner" aria-describedby="avatar-crop-help"></button>
+<% }); %>
+            </div>
+          </div>
+          <span class="field-error" data-avatar-crop-error role="alert"></span>
+          <div class="form-footer">
+            <button type="submit" class="form-submit" value="save" data-avatar-crop-save>Save</button>
+            <button type="submit" class="account-inline-edit" value="cancel" formnovalidate>Cancel</button>
+          </div>
+        </form>
+      </dialog>
 
       <div class="account-sections">
 
-        <div class="account-section"
-          data-signals="{accountName: {value: <%= JSON.stringify(it.user.name) %>, editing: false, submitting: false, error: ''}, profileName: {value: <%= JSON.stringify(it.user.display_name) %>, editing: false, submitting: false, error: ''}, emailVerify: {resent: false}, changeEmail: {newEmail: '', password: '', editing: false, submitting: false, error: ''}}">
-          <h2 class="account-section-title">Profile</h2>
-          <p class="form-hint">Name is private. Display Name is shown publicly in the site nav.</p>
+        <section class="account-section" aria-labelledby="account-profile-title"
+          data-signals="{accountName: {value: <%= JSON.stringify(it.user.name) %>, editing: false, submitting: false, error: ''}, emailVerify: {resent: false}, changeEmail: {newEmail: '', password: '', editing: false, submitting: false, error: ''}}">
+          <header class="account-section-head">
+            <h2 class="account-section-title" id="account-profile-title">Profile</h2>
+            <p class="account-section-desc">Your display name is what other members see. Your name and email stay private.</p>
+          </header>
 
           <dl class="account-details">
             <div>
@@ -92,7 +113,7 @@
               </dd>
             </div>
             <div>
-              <dt>Display Name</dt>
+              <dt>Display name</dt>
               <dd>
                 <span data-show="!$profileName.editing" data-text="$profileName.value"></span>
                 <form class="account-inline-edit-form" data-show="$profileName.editing"
@@ -112,7 +133,7 @@
               <dd>
                 <span data-show="!$changeEmail.editing"><%= it.user.email %>
 <% if (it.user.email_verified) { %>
-                  <span class="account-toggle-saved">Verified</span>
+                  <span class="account-badge">Verified</span>
 <% } %>
                 </span>
                 <form class="account-inline-edit-form" data-show="$changeEmail.editing"
@@ -138,13 +159,15 @@
             <span class="account-toggle-saved" data-show="$emailVerify.resent">Sent — check your inbox.</span>
           </p>
 <% } %>
-        </div>
+        </section>
 
-        <div class="account-section" data-signals="<%= it.reminderPrefsSignalsJson %>">
-          <h2 class="account-section-title">Notifications</h2>
-          <p class="form-hint">Email me a reminder about upcoming GLASS meetups:</p>
-          <p class="form-hint">Reminders are sent at 9:00 AM Eastern on the day they're due.</p>
-          <div class="account-checkbox-list">
+        <section class="account-section" aria-labelledby="account-notifications-title" data-signals="<%= it.reminderPrefsSignalsJson %>">
+          <header class="account-section-head">
+            <h2 class="account-section-title" id="account-notifications-title">Meetup reminders</h2>
+            <p class="account-section-desc">Get an email before each GLASS meetup. Reminders go out at 9:00 AM Eastern on the day they're due.</p>
+          </header>
+          <fieldset class="account-checkbox-list">
+            <legend class="visually-hidden">Email me a reminder</legend>
 <% it.offsetOptions.forEach(function (option) { %>
             <label class="form-checkbox">
               <input type="checkbox" data-bind="reminderPrefs.d<%= option.days %>"
@@ -152,7 +175,7 @@
               <span><%= option.label %></span>
             </label>
 <% }); %>
-          </div>
+          </fieldset>
           <span class="account-toggle-saved" data-show="$reminderPrefs.saved">Saved</span>
           <span class="account-toggle-saved" data-show="$reminderPrefs.confirmed">Confirmed</span>
           <p class="form-hint" data-show="$reminderPrefs.pendingConfirmation">
@@ -162,11 +185,14 @@
               data-on:click="@post('/account/resend-reminder-confirmation')">Resend confirmation email</button>
             <span class="account-toggle-saved" data-show="$reminderPrefs.resent">Sent — check your inbox.</span>
           </p>
-        </div>
+        </section>
 
-        <div class="account-section"
+        <section class="account-section" aria-labelledby="account-security-title"
           data-signals="{changePassword: {currentPassword: '', newPassword: '', confirmPassword: '', submitting: false, error: '', success: false, editing: false}}">
-          <h2 class="account-section-title">Security</h2>
+          <header class="account-section-head">
+            <h2 class="account-section-title" id="account-security-title">Security</h2>
+            <p class="account-section-desc">Change the password you sign in with.</p>
+          </header>
 
           <dl class="account-details">
             <div>
@@ -183,40 +209,44 @@
           <form class="auth-form account-inline-form" data-show="$changePassword.editing"
             data-on:submit__prevent="$changePassword.submitting = true; $changePassword.success = false; @post('/account/change-password', {contentType: 'json'})">
             <div class="form-group">
-              <label for="current-password">Current Password</label>
+              <label for="current-password">Current password</label>
               <input type="password" id="current-password" data-bind="changePassword.currentPassword" required autocomplete="current-password">
             </div>
             <div class="form-group">
-              <label for="new-password">New Password</label>
+              <label for="new-password">New password <span class="form-label-hint">(at least 8 characters)</span></label>
               <input type="password" id="new-password" data-bind="changePassword.newPassword" required minlength="8" autocomplete="new-password">
             </div>
             <div class="form-group">
-              <label for="confirm-new-password">Confirm New Password</label>
+              <label for="confirm-new-password">Confirm new password</label>
               <input type="password" id="confirm-new-password" data-bind="changePassword.confirmPassword" required autocomplete="new-password">
             </div>
             <span class="field-error" data-text="$changePassword.error" role="alert"></span>
             <div class="form-footer">
-              <button type="submit" class="form-submit" data-attr:disabled="$changePassword.submitting">Update Password</button>
+              <button type="submit" class="form-submit" data-attr:disabled="$changePassword.submitting">Update password</button>
               <button type="button" class="account-inline-edit" data-on:click="$changePassword.editing = false">Cancel</button>
             </div>
           </form>
-        </div>
+        </section>
 
-        <div class="account-section">
-          <h2 class="account-section-title">Privacy &amp; Data</h2>
+        <section class="account-section" aria-labelledby="account-data-title">
+          <header class="account-section-head">
+            <h2 class="account-section-title" id="account-data-title">Your data</h2>
+            <p class="account-section-desc">Download a copy of everything we hold about you, as a JSON file.</p>
+          </header>
           <div class="account-actions">
-            <a class="form-submit form-submit--ghost" href="/account/export" download>Download My Data</a>
+            <a class="form-submit form-submit--ghost account-action-button" href="/account/export" download>Download my data</a>
+            <a class="account-inline-edit" href="/privacy">Read the privacy policy</a>
           </div>
-          <p class="auth-links"><a href="/privacy">Read our Privacy Policy</a></p>
-        </div>
+        </section>
 
-        <div class="account-section account-section--danger"
+        <section class="account-section account-section--danger" aria-labelledby="account-danger-title"
           data-signals="{deleteAccount: {password: '', submitting: false, error: '', confirming: false}}">
-          <h2 class="account-section-title">Danger Zone</h2>
-          <p class="account-danger-copy">Deleting your account permanently removes your profile, sessions, and any pending tokens. This cannot be undone.</p>
-          <button type="button" class="account-danger-toggle" data-on:click="$deleteAccount.confirming = !$deleteAccount.confirming">
-            Delete My Account
-          </button>
+          <header class="account-section-head">
+            <h2 class="account-section-title" id="account-danger-title">Delete account</h2>
+            <p class="account-section-desc">Permanently removes your profile, photo, RSVPs and reminder settings. This can't be undone.</p>
+          </header>
+          <button type="button" class="account-danger-toggle" data-show="!$deleteAccount.confirming"
+            data-on:click="$deleteAccount.confirming = true">Delete my account…</button>
           <form class="auth-form account-inline-form" data-show="$deleteAccount.confirming"
             data-on:submit__prevent="$deleteAccount.submitting = true; @post('/account/delete', {contentType: 'json'})">
             <div class="form-group">
@@ -226,11 +256,12 @@
             <span class="field-error" data-text="$deleteAccount.error" role="alert"></span>
             <div class="form-footer">
               <button type="submit" class="form-submit form-submit--danger" data-attr:disabled="$deleteAccount.submitting">
-                Permanently Delete
+                Permanently delete
               </button>
+              <button type="button" class="account-inline-edit" data-on:click="$deleteAccount.confirming = false">Cancel</button>
             </div>
           </form>
-        </div>
+        </section>
 
       </div>
     </div>
