@@ -3582,10 +3582,12 @@ main {
   margin: 0;
 }
 
+/* Extra room above each card for its tab. */
 .account-sections {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 3.25rem;
+  padding-top: 1.75rem;
 }
 
 .account-section {
@@ -3595,15 +3597,28 @@ main {
   border-radius: 6px;
   padding: var(--card-pad);
   box-shadow: 0 1px 0 var(--border);
+  position: relative;
 }
 
-/* The top band of an index card: a small crimson title and a line of
-   description, closed off by a crimson rule that runs edge to edge, like the
-   printed line on a real card. */
+/* Each card's title is a paper tab standing up from its top-left edge, like
+   a file-folder tab, with the same crimson ink edge as the site's other paper
+   tabs. The tab shares the card's paper and overlaps its top border by a
+   pixel, so the two read as one sheet. */
 .account-section-head {
-  margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) 1.25rem;
-  padding: calc(var(--card-pad) * 0.85) var(--card-pad) 0.9rem;
-  border-bottom: 2px solid var(--crimson-glow);
+  margin-bottom: 1.25rem;
+}
+
+.account-section-head .account-section-title {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: calc(var(--card-pad) - 0.5rem);
+  padding: 0.45rem 0.95rem 0.4rem;
+  background: var(--white);
+  border: 1px solid var(--crimson);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  box-shadow: 3px -2px 0 var(--crimson-glow);
+  white-space: nowrap;
 }
 
 .account-section-title {
@@ -3626,7 +3641,7 @@ main {
   font-size: 0.9rem;
   line-height: 1.55;
   color: var(--ink-mid);
-  margin: 0.35rem 0 0;
+  margin: 0;
 }
 
 /* Deliberately quieter than the other cards until it's needed. */
@@ -3636,8 +3651,12 @@ main {
   box-shadow: none;
 }
 
-.account-section--danger .account-section-head {
-  border-bottom: 1.5px dashed var(--crimson);
+.account-section--danger .account-section-head .account-section-title {
+  bottom: calc(100% - 1.5px);
+  background: var(--cream);
+  border: 1.5px dashed var(--crimson);
+  border-bottom: 0;
+  box-shadow: none;
 }
 
 .account-badge {
