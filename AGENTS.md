@@ -26,7 +26,7 @@ Use **pnpm, never npm**. If `pnpm` is missing, install it with `curl -fsSL https
 ## Workflow
 
 - `main` is the production branch. Ship small, single-purpose PRs and avoid long-lived branches.
-- Squash-merge and delete the branch. `.claude/commands/ship.md` is the full procedure.
+- Squash-merge and delete the branch.
 - **Bump the `CACHE` version in `public/sw.js` on every ship**, even if no assets changed.
 - There is no test suite or linter. Verify server behavior with `curl`.
 - Don't use Playwright or headless-browser screenshots. Tell the user what to check in their own browser. `curl` can't catch malformed HTML attributes, so check those by reading the template.
