@@ -100,12 +100,18 @@ CREATE INDEX IF NOT EXISTS idx_event_rsvps_user_id ON event_rsvps(user_id);
 
 -- Optional profile photo, one per member. Kept out of `users` so the
 -- per-request session lookup (SELECT users.*) never drags the image bytes
--- along. The browser resizes to a 256px square before upload, so a row is
--- a few tens of KB. updated_at doubles as the cache-busting version in the
--- photo's URL.
+-- along. `image` is the 256px square avatar everyone sees. `original` is the
+-- member's whole picture, uncropped but scaled to at most 1600px and
+-- re-encoded in the browser (no EXIF), kept so they can re-crop later.
+-- `crop` is JSON {x, y, size} in the original's pixels. Photos uploaded
+-- before cropping existed have no original. updated_at doubles as the
+-- cache-busting version in the photo's URL.
 CREATE TABLE IF NOT EXISTS user_avatars (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   mime TEXT NOT NULL,
   image BLOB NOT NULL,
+  original_mime TEXT,
+  original BLOB,
+  crop TEXT,
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );

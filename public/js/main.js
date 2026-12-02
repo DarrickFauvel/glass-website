@@ -3744,22 +3744,47 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
 }());
 
 // ===== Avatar photo upload (/account) =====
-// Crops the chosen picture to a centered square, scales it to 256px and
-// re-encodes it in the browser before upload. Re-encoding also drops EXIF
-// data such as GPS position, and keeps each stored photo to a few tens of KB.
-// The server (src/routes/account.js) accepts only the WebP or JPEG this
-// produces and answers with freshly rendered nav and header avatars.
+// All image work happens here, in the browser. A new picture is scaled so its
+// longest side is at most 1600px and re-encoded; that copy is the "original"
+// kept on the server so the member can re-crop later. The crop dialog picks a
+// square of it, drawn at 256px as the avatar everyone sees. Re-encoding drops
+// EXIF data such as GPS position. The server (src/routes/account.js) accepts
+// only the WebP or JPEG this produces.
 (function () {
   const controls = document.querySelector('[data-avatar-upload]');
   if (!controls) return;
 
-  const SIZE = 256;
+  const AVATAR_SIZE = 256;
+  const ORIGINAL_MAX_SIDE = 1600;
+  const ORIGINAL_MAX_BYTES = 1024 * 1024;
   const MAX_INPUT_BYTES = 25 * 1024 * 1024;
+  const MAX_ZOOM = 4;
+  const UNREADABLE = "Couldn't read that picture. Try a JPEG or PNG photo.";
+
   const fileInput = controls.querySelector('[data-avatar-file]');
   const label = controls.querySelector('[data-avatar-upload-label]');
+  const recropButton = controls.querySelector('[data-avatar-recrop]');
   const removeButton = controls.querySelector('[data-avatar-remove]');
   const status = controls.querySelector('[data-avatar-status]');
   const errorBox = controls.querySelector('[data-avatar-error]');
+
+  const dialog = document.querySelector('[data-avatar-crop-dialog]');
+  const stage = dialog.querySelector('[data-avatar-crop-stage]');
+  const stageImage = dialog.querySelector('[data-avatar-crop-image]');
+  const zoomInput = dialog.querySelector('[data-avatar-crop-zoom]');
+  const saveButton = dialog.querySelector('[data-avatar-crop-save]');
+  const dialogError = dialog.querySelector('[data-avatar-crop-error]');
+
+  let savedCrop = null;
+  try {
+    savedCrop = JSON.parse(controls.dataset.crop || 'null');
+  } catch {
+    savedCrop = null;
+  }
+
+  // What the dialog is editing: the picture to crop (canvas or bitmap), its
+  // size, the crop box in its pixels, and the original to upload when new.
+  let session = null;
 
   function setMessage(message, isError) {
     status.textContent = isError ? '' : message;
@@ -3769,6 +3794,7 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
   function setBusy(busy) {
     controls.setAttribute('aria-busy', busy ? 'true' : 'false');
     fileInput.disabled = busy;
+    recropButton.disabled = busy;
     removeButton.disabled = busy;
   }
 
@@ -3781,24 +3807,26 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
     if (next) current.replaceWith(next);
   }
 
-  function showPhotoState(hasPhoto) {
+  function showPhotoState({ hasPhoto, hasOriginal, crop }) {
     controls.toggleAttribute('data-has-photo', hasPhoto);
     label.textContent = hasPhoto ? 'Change photo' : 'Upload photo';
     removeButton.hidden = !hasPhoto;
+    recropButton.hidden = !hasOriginal;
+    savedCrop = crop;
   }
 
-  async function decode(file) {
+  // ----- Decoding and encoding -----
+  async function decode(blob) {
     if ('createImageBitmap' in window) {
       try {
-        return await createImageBitmap(file, { imageOrientation: 'from-image' });
+        return await createImageBitmap(blob, { imageOrientation: 'from-image' });
       } catch {
         // Fall through to an <img>, which some browsers decode more formats with.
       }
     }
-    const url = URL.createObjectURL(file);
+    const url = URL.createObjectURL(blob);
     try {
       const img = new Image();
-      img.decoding = 'async';
       img.src = url;
       await img.decode();
       return img;
@@ -3807,74 +3835,276 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
     }
   }
 
-  function toBlob(canvas, type) {
-    return new Promise((resolve) => canvas.toBlob(resolve, type, 0.85));
+  const sizeOf = (source) => ({ width: source.naturalWidth || source.width, height: source.naturalHeight || source.height });
+
+  function toBlob(canvas, type, quality) {
+    return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
   }
 
-  async function squareImage(file) {
-    const source = await decode(file);
-    const width = source.width || source.naturalWidth;
-    const height = source.height || source.naturalHeight;
-    const side = Math.min(width, height);
+  // WebP where the browser can encode it, JPEG otherwise (those hand back PNG).
+  async function encode(canvas, quality) {
+    const webp = await toBlob(canvas, 'image/webp', quality);
+    if (webp && webp.type === 'image/webp') return webp;
+    return toBlob(canvas, 'image/jpeg', quality);
+  }
+
+  function drawToCanvas(source, sx, sy, sw, sh, width, height) {
     const canvas = document.createElement('canvas');
-    canvas.width = SIZE;
-    canvas.height = SIZE;
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
     // JPEG has no transparency; paint the page's cream behind a transparent PNG.
     ctx.fillStyle = '#fdfaf6';
-    ctx.fillRect(0, 0, SIZE, SIZE);
-    ctx.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, SIZE, SIZE);
-    if (typeof source.close === 'function') source.close();
-
-    // Browsers without a WebP encoder hand back PNG instead; use JPEG then.
-    const webp = await toBlob(canvas, 'image/webp');
-    if (webp && webp.type === 'image/webp') return webp;
-    return toBlob(canvas, 'image/jpeg');
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(source, sx, sy, sw, sh, 0, 0, width, height);
+    return canvas;
   }
 
-  async function send(url, options, failMessage) {
-    const res = await fetch(url, { method: 'POST', credentials: 'same-origin', ...options });
+  /** Scales a chosen file to the stored original: at most 1600px, under 1 MB. */
+  async function prepareOriginal(file) {
+    const source = await decode(file);
+    const { width, height } = sizeOf(source);
+    let side = ORIGINAL_MAX_SIDE;
+    for (const quality of [0.85, 0.72, 0.72]) {
+      const scale = Math.min(1, side / Math.max(width, height));
+      const w = Math.max(1, Math.round(width * scale));
+      const h = Math.max(1, Math.round(height * scale));
+      const canvas = drawToCanvas(source, 0, 0, width, height, w, h);
+      const blob = await encode(canvas, quality);
+      if (blob && blob.size <= ORIGINAL_MAX_BYTES) {
+        if (typeof source.close === 'function') source.close();
+        return { picture: canvas, width: w, height: h, blob };
+      }
+      side = 1200;
+    }
+    if (typeof source.close === 'function') source.close();
+    throw new Error('That photo is too large.');
+  }
+
+  // ----- Crop geometry -----
+  // The crop is a square {x, y, size} in the picture's pixels. Zoom 1 is the
+  // largest square that fits; zoom 4 is a quarter of that.
+  function clampCrop(crop, width, height) {
+    const minSide = Math.min(width, height);
+    const size = Math.min(minSide, Math.max(minSide / MAX_ZOOM, crop.size));
+    return {
+      size,
+      x: Math.min(Math.max(0, crop.x), width - size),
+      y: Math.min(Math.max(0, crop.y), height - size),
+    };
+  }
+
+  function centeredCrop(width, height) {
+    const size = Math.min(width, height);
+    return { x: (width - size) / 2, y: (height - size) / 2, size };
+  }
+
+  function render() {
+    const { crop, width, height } = session;
+    const scale = stage.clientWidth / crop.size;
+    stageImage.style.width = `${width}px`;
+    stageImage.style.height = `${height}px`;
+    stageImage.style.transform = `translate(${-crop.x * scale}px, ${-crop.y * scale}px) scale(${scale})`;
+    zoomInput.value = String(Math.min(width, height) / crop.size);
+  }
+
+  function update(next) {
+    session.crop = clampCrop(next, session.width, session.height);
+    render();
+  }
+
+  /** Zooms to `zoom`, keeping the point at (fx, fy) of the stage, 0 to 1, still. */
+  function zoomTo(zoom, fx = 0.5, fy = 0.5) {
+    const { crop, width, height } = session;
+    const size = Math.min(width, height) / Math.min(MAX_ZOOM, Math.max(1, zoom));
+    update({ x: crop.x + fx * (crop.size - size), y: crop.y + fy * (crop.size - size), size });
+  }
+
+  const currentZoom = () => Math.min(session.width, session.height) / session.crop.size;
+
+  // ----- Dialog -----
+  function openDialog(next) {
+    session = next;
+    session.crop = clampCrop(next.crop ?? centeredCrop(next.width, next.height), next.width, next.height);
+    dialogError.textContent = '';
+    saveButton.disabled = false;
+    stageImage.src = session.previewUrl;
+    dialog.showModal();
+    stage.focus();
+    // The stage has its size only once the dialog is showing.
+    requestAnimationFrame(render);
+  }
+
+  dialog.addEventListener('close', () => {
+    if (session) {
+      URL.revokeObjectURL(session.previewUrl);
+      if (typeof session.picture.close === 'function') session.picture.close();
+    }
+    session = null;
+    stageImage.removeAttribute('src');
+    (recropButton.hidden ? fileInput : recropButton).focus();
+  });
+
+  window.addEventListener('resize', () => {
+    if (session) render();
+  });
+
+  zoomInput.addEventListener('input', () => zoomTo(Number(zoomInput.value)));
+
+  // Drag with one pointer, pinch with two.
+  const pointers = new Map();
+  let pinch = null;
+
+  stage.addEventListener('pointerdown', (event) => {
+    if (!session) return;
+    stage.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    stage.classList.add('is-dragging');
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y), zoom: currentZoom() };
+    }
+  });
+
+  stage.addEventListener('pointermove', (event) => {
+    const last = pointers.get(event.pointerId);
+    if (!session || !last) return;
+    const now = { x: event.clientX, y: event.clientY };
+    pointers.set(event.pointerId, now);
+
+    if (pointers.size >= 2 && pinch) {
+      const [a, b] = [...pointers.values()];
+      const rect = stage.getBoundingClientRect();
+      const fx = ((a.x + b.x) / 2 - rect.left) / rect.width;
+      const fy = ((a.y + b.y) / 2 - rect.top) / rect.height;
+      zoomTo((pinch.zoom * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.distance, fx, fy);
+      return;
+    }
+    const perPixel = session.crop.size / stage.clientWidth;
+    update({ ...session.crop, x: session.crop.x - (now.x - last.x) * perPixel, y: session.crop.y - (now.y - last.y) * perPixel });
+  });
+
+  function endPointer(event) {
+    pointers.delete(event.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size === 0) stage.classList.remove('is-dragging');
+  }
+  stage.addEventListener('pointerup', endPointer);
+  stage.addEventListener('pointercancel', endPointer);
+
+  stage.addEventListener('wheel', (event) => {
+    if (!session) return;
+    event.preventDefault();
+    const rect = stage.getBoundingClientRect();
+    zoomTo(currentZoom() * Math.exp(-event.deltaY * 0.0015), (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+  }, { passive: false });
+
+  stage.addEventListener('keydown', (event) => {
+    if (!session) return;
+    const step = session.crop.size * (event.shiftKey ? 0.1 : 0.02);
+    const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    if (moves[event.key]) {
+      const [dx, dy] = moves[event.key];
+      update({ ...session.crop, x: session.crop.x + dx, y: session.crop.y + dy });
+    } else if (event.key === '+' || event.key === '=') {
+      zoomTo(currentZoom() * 1.1);
+    } else if (event.key === '-') {
+      zoomTo(currentZoom() / 1.1);
+    } else {
+      return;
+    }
+    event.preventDefault();
+  });
+
+  // ----- Saving -----
+  async function send(url, body, failMessage) {
+    const res = await fetch(url, { method: 'POST', credentials: 'same-origin', body });
     let data = null;
     try {
       data = await res.json();
     } catch {
-      // A non-JSON error page (for example the 413 for an oversized body).
+      // A non-JSON error page.
     }
     if (!res.ok || !data) {
-      const fallback = res.status === 413 ? 'That photo is too large.' : failMessage;
-      throw new Error(data?.error || fallback);
+      throw new Error(data?.error || (res.status === 413 ? 'That photo is too large.' : failMessage));
     }
     swapAvatar('avatar-nav', data.navHtml);
     swapAvatar('avatar-account-header', data.accountHtml);
-    showPhotoState(data.hasPhoto);
+    showPhotoState(data);
   }
 
+  dialog.querySelector('form').addEventListener('submit', async (event) => {
+    if (event.submitter !== saveButton || !session) return;
+    event.preventDefault();
+    saveButton.disabled = true;
+    dialogError.textContent = '';
+    const { picture, crop, originalBlob } = session;
+    try {
+      const square = await encode(drawToCanvas(picture, crop.x, crop.y, crop.size, crop.size, AVATAR_SIZE, AVATAR_SIZE), 0.85);
+      if (!square) throw new Error(UNREADABLE);
+      const round = (n) => Math.round(n * 100) / 100;
+      const form = new FormData();
+      form.append('avatar', square, 'avatar');
+      form.append('crop', JSON.stringify({ x: round(crop.x), y: round(crop.y), size: round(crop.size) }));
+      if (originalBlob) form.append('original', originalBlob, 'original');
+      await send('/account/avatar', form, "Couldn't save your photo. Please try again.");
+      dialog.close();
+      setMessage('Photo saved.', false);
+    } catch (err) {
+      dialogError.textContent = err.message;
+      saveButton.disabled = false;
+    }
+  });
+
+  // ----- Entry points -----
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files?.[0];
+    fileInput.value = '';
     if (!file) return;
     if (file.size > MAX_INPUT_BYTES) {
       setMessage('That file is too large. Pick a picture under 25 MB.', true);
-      fileInput.value = '';
       return;
     }
-
     setBusy(true);
-    setMessage('Saving…', false);
+    setMessage('Opening…', false);
     try {
-      let blob;
+      let prepared;
       try {
-        blob = await squareImage(file);
-      } catch {
-        throw new Error("Couldn't read that picture. Try a JPEG or PNG photo.");
+        prepared = await prepareOriginal(file);
+      } catch (err) {
+        throw new Error(err.message === 'That photo is too large.' ? err.message : UNREADABLE);
       }
-      if (!blob) throw new Error("Couldn't read that picture. Try a JPEG or PNG photo.");
-      await send('/account/avatar', { headers: { 'Content-Type': blob.type }, body: blob }, "Couldn't save your photo. Please try again.");
-      setMessage('Photo saved.', false);
+      setMessage('', false);
+      openDialog({
+        picture: prepared.picture,
+        width: prepared.width,
+        height: prepared.height,
+        originalBlob: prepared.blob,
+        previewUrl: URL.createObjectURL(prepared.blob),
+        crop: null,
+      });
     } catch (err) {
       setMessage(err.message, true);
     } finally {
-      fileInput.value = '';
+      setBusy(false);
+    }
+  });
+
+  recropButton.addEventListener('click', async () => {
+    setBusy(true);
+    setMessage('Opening…', false);
+    try {
+      const res = await fetch('/account/avatar/original', { credentials: 'same-origin' });
+      if (!res.ok) throw new Error("Couldn't load your photo. Please reload the page and try again.");
+      const blob = await res.blob();
+      const picture = await decode(blob);
+      const { width, height } = sizeOf(picture);
+      setMessage('', false);
+      openDialog({ picture, width, height, originalBlob: null, previewUrl: URL.createObjectURL(blob), crop: savedCrop });
+    } catch (err) {
+      setMessage(err.message || "Couldn't load your photo.", true);
+    } finally {
       setBusy(false);
     }
   });
@@ -3883,7 +4113,7 @@ document.querySelectorAll('[data-toolkit-activities]').forEach((activities) => {
     setBusy(true);
     setMessage('Removing…', false);
     try {
-      await send('/account/avatar/delete', {}, "Couldn't remove your photo. Please try again.");
+      await send('/account/avatar/delete', null, "Couldn't remove your photo. Please try again.");
       setMessage('Photo removed.', false);
       fileInput.focus();
     } catch (err) {

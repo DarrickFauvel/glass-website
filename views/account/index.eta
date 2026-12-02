@@ -19,17 +19,41 @@
       <div class="account-section">
         <h2 class="account-section-title">Avatar</h2>
         <p class="form-hint">Add a photo, or pick a color for your initials. Only logged-in members see your avatar.</p>
-        <% /* Plain JS rather than Datastar: the photo is cropped and resized in the
+        <% /* Plain JS rather than Datastar: the photo is resized and cropped in the
              browser before upload (public/js/main.js, "Avatar photo upload"). */ %>
-        <div class="avatar-photo-controls" data-avatar-upload<%~ it.user.avatar_updated_at ? ' data-has-photo' : '' %>>
+<% const hasPhoto = Boolean(it.user.avatar_updated_at); %>
+        <div class="avatar-photo-controls" data-avatar-upload<%~ hasPhoto ? ' data-has-photo' : '' %>
+          data-crop="<%= JSON.stringify(it.avatarCrop.crop) %>">
           <label class="form-submit form-submit--ghost avatar-upload-button">
-            <span data-avatar-upload-label><%= it.user.avatar_updated_at ? 'Change photo' : 'Upload photo' %></span>
+            <span data-avatar-upload-label><%= hasPhoto ? 'Change photo' : 'Upload photo' %></span>
             <input type="file" accept="image/*" class="avatar-upload-input" data-avatar-file>
           </label>
-          <button type="button" class="account-inline-edit" data-avatar-remove<%~ it.user.avatar_updated_at ? '' : ' hidden' %>>Remove photo</button>
+          <button type="button" class="account-inline-edit" data-avatar-recrop<%~ it.avatarCrop.hasOriginal ? '' : ' hidden' %>>Adjust crop</button>
+          <button type="button" class="account-inline-edit" data-avatar-remove<%~ hasPhoto ? '' : ' hidden' %>>Remove photo</button>
           <span class="form-hint avatar-upload-status" data-avatar-status role="status" aria-live="polite"></span>
           <span class="field-error" data-avatar-error role="alert"></span>
         </div>
+
+        <dialog class="avatar-crop-dialog" data-avatar-crop-dialog aria-labelledby="avatar-crop-title">
+          <form method="dialog" class="avatar-crop-form">
+            <h2 id="avatar-crop-title" class="account-section-title">Crop your photo</h2>
+            <p class="form-hint" id="avatar-crop-help">Drag the photo to move it, or use the arrow keys. Use the slider to zoom.</p>
+            <div class="avatar-crop-stage" data-avatar-crop-stage tabindex="0" role="group"
+              aria-label="Photo position" aria-describedby="avatar-crop-help">
+              <img class="avatar-crop-image" data-avatar-crop-image alt="" draggable="false">
+              <span class="avatar-crop-ring" aria-hidden="true"></span>
+            </div>
+            <label class="avatar-crop-zoom">
+              <span>Zoom</span>
+              <input type="range" min="1" max="4" step="0.01" value="1" data-avatar-crop-zoom>
+            </label>
+            <span class="field-error" data-avatar-crop-error role="alert"></span>
+            <div class="form-footer">
+              <button type="submit" class="form-submit" value="save" data-avatar-crop-save>Save</button>
+              <button type="submit" class="account-inline-edit" value="cancel" formnovalidate>Cancel</button>
+            </div>
+          </form>
+        </dialog>
         <p class="form-hint avatar-color-hint">Initials color, shown when you have no photo:</p>
         <div class="avatar-color-picker" role="radiogroup" aria-label="Avatar color">
 <% for (let tintIndex = 0; tintIndex < 6; tintIndex++) { %>
