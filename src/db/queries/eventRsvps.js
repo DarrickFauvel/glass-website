@@ -39,7 +39,7 @@ export async function getUserRsvpsForEvents(userId, eventIds) {
 }
 
 // Map<eventId, { attending: Array<Rsvp>, notAttending: Array<Rsvp> }>, where
-// Rsvp = { userId, displayName, isOrganizer, comment }. One batched query
+// Rsvp = { userId, displayName, isOrganizer, comment, avatarColor, avatarVersion }. One batched query
 // (avoids an N+1 query per rendered event). display_name is used deliberately:
 // it's already documented (views/account/index.eta) as the public-facing name;
 // `name` is private. Organizer status is users.is_admin — there's no separate
@@ -51,9 +51,10 @@ export async function listRsvpsForEvents(eventIds) {
   const result = await getDb().execute({
     sql: `SELECT event_rsvps.event_id AS event_id, event_rsvps.status AS status, event_rsvps.comment AS comment,
                  users.id AS user_id, users.display_name AS display_name, users.is_admin AS is_admin,
-                 users.avatar_color AS avatar_color
+                 users.avatar_color AS avatar_color, user_avatars.updated_at AS avatar_updated_at
           FROM event_rsvps
           JOIN users ON users.id = event_rsvps.user_id
+          LEFT JOIN user_avatars ON user_avatars.user_id = users.id
           WHERE event_rsvps.event_id IN (${placeholders})
           ORDER BY users.is_admin DESC, users.display_name COLLATE NOCASE ASC`,
     args: eventIds,
@@ -67,6 +68,7 @@ export async function listRsvpsForEvents(eventIds) {
       isOrganizer: Boolean(row.is_admin),
       comment: row.comment,
       avatarColor: row.avatar_color,
+      avatarVersion: row.avatar_updated_at,
     };
     byEvent.get(row.event_id)[row.status === 'attending' ? 'attending' : 'notAttending'].push(entry);
   }

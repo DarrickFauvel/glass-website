@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { startSSE, patchSignals, patchElements, redirectClient } from '../middleware/datastar.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { hashPassword, verifyPassword } from '../services/auth.js';
@@ -14,6 +14,7 @@ import {
   updateAvatarColor,
 } from '../db/queries/users.js';
 import { getUserReminderOffsets, setUserReminderOffsets } from '../db/queries/reminderOffsets.js';
+import { getAvatar, setAvatar, deleteAvatar } from '../db/queries/avatars.js';
 import { createReminderConfirmationToken, createVerificationToken } from '../db/queries/tokens.js';
 import { sendReminderConfirmationEmail, sendVerificationEmail } from '../services/email.js';
 import { REMINDER_OFFSET_OPTIONS } from '../lib/reminderOffsets.js';
@@ -51,12 +52,15 @@ accountRouter.get('/account/export', requireAuth, async (req, res) => {
   const { id, email, name, display_name, email_verified, reminder_confirmed_at, privacy_consent_at, created_at } =
     req.user;
   const reminderOffsetDays = await getUserReminderOffsets(req.user.id);
+  const avatar = await getAvatar(req.user.id);
   res.setHeader('Content-Disposition', 'attachment; filename="glass-account-data.json"');
   res.json({
     id,
     email,
     name,
     displayName: display_name,
+    avatarColor: req.user.avatar_color,
+    avatarPhoto: avatar ? `data:${avatar.mime};base64,${Buffer.from(avatar.image).toString('base64')}` : null,
     emailVerified: Boolean(email_verified),
     reminderOffsetDays,
     reminderConfirmedAt: reminder_confirmed_at,
@@ -101,6 +105,16 @@ accountRouter.post('/account/display-name', requireAuth, async (req, res) => {
 
 const AVATAR_TINT_COUNT = 6;
 
+// The nav and the account header both show the member's avatar; every avatar
+// change re-renders the two so the page never needs a reload.
+function renderOwnAvatars(user, { avatarColor = user.avatar_color, avatarVersion = user.avatar_updated_at } = {}) {
+  const common = { displayName: user.display_name, userId: user.id, avatarColor, avatarVersion };
+  return {
+    navHtml: eta.render('partials/avatar', { ...common, size: 'sm', id: 'avatar-nav' }),
+    accountHtml: eta.render('partials/avatar', { ...common, size: 'lg', id: 'avatar-account-header' }),
+  };
+}
+
 accountRouter.post('/account/avatar-color/:index', requireAuth, async (req, res) => {
   const index = Number(req.params.index);
   if (!Number.isInteger(index) || index < 0 || index >= AVATAR_TINT_COUNT) {
@@ -109,25 +123,63 @@ accountRouter.post('/account/avatar-color/:index', requireAuth, async (req, res)
 
   await updateAvatarColor(req.user.id, index);
 
-  const navAvatarHtml = eta.render('partials/avatar', {
-    displayName: req.user.display_name,
-    userId: req.user.id,
-    avatarColor: index,
-    size: 'sm',
-    id: 'avatar-nav',
-  });
-  const accountAvatarHtml = eta.render('partials/avatar', {
-    displayName: req.user.display_name,
-    userId: req.user.id,
-    avatarColor: index,
-    size: 'lg',
-    id: 'avatar-account-header',
-  });
-
+  const { navHtml, accountHtml } = renderOwnAvatars(req.user, { avatarColor: index });
   startSSE(res);
-  patchElements(res, navAvatarHtml, { selector: '#avatar-nav', mode: 'outer' });
-  patchElements(res, accountAvatarHtml, { selector: '#avatar-account-header', mode: 'outer' });
+  patchElements(res, navHtml, { selector: '#avatar-nav', mode: 'outer' });
+  patchElements(res, accountHtml, { selector: '#avatar-account-header', mode: 'outer' });
   res.end();
+});
+
+// ----- Profile photos -----
+// The browser crops and resizes to a 256px square and re-encodes before
+// upload (public/js/main.js, "Avatar photo upload"), which also drops EXIF
+// data such as GPS. The server only accepts the two formats that encoder
+// produces, checked by their magic bytes rather than the declared type.
+const AVATAR_MAX_BYTES = 200 * 1024;
+const AVATAR_TYPES = ['image/webp', 'image/jpeg'];
+
+function sniffImageType(buf) {
+  if (buf.length >= 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+    return 'image/webp';
+  }
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
+  return null;
+}
+
+// Members only, matching the privacy page: avatars are visible to logged-in
+// members and not to signed-out visitors. The ?v= version in every photo URL
+// changes on upload, so the response can be cached for good.
+accountRouter.get('/avatars/:userId', requireAuth, async (req, res) => {
+  const avatar = await getAvatar(req.params.userId);
+  if (!avatar) return res.status(404).end();
+  res.set({
+    'Content-Type': avatar.mime,
+    'Cache-Control': 'private, max-age=31536000, immutable',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'",
+  });
+  res.send(Buffer.from(avatar.image));
+});
+
+accountRouter.post(
+  '/account/avatar',
+  requireAuth,
+  express.raw({ type: AVATAR_TYPES, limit: AVATAR_MAX_BYTES }),
+  async (req, res) => {
+    const body = Buffer.isBuffer(req.body) ? req.body : null;
+    const mime = body && sniffImageType(body);
+    if (!mime) {
+      return res.status(400).json({ error: "That file isn't a supported image. Try a JPEG or PNG photo." });
+    }
+
+    const avatarVersion = await setAvatar(req.user.id, mime, body);
+    res.json({ hasPhoto: true, ...renderOwnAvatars(req.user, { avatarVersion }) });
+  },
+);
+
+accountRouter.post('/account/avatar/delete', requireAuth, async (req, res) => {
+  await deleteAvatar(req.user.id);
+  res.json({ hasPhoto: false, ...renderOwnAvatars(req.user, { avatarVersion: null }) });
 });
 
 accountRouter.post('/account/email', requireAuth, async (req, res) => {

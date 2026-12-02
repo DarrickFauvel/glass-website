@@ -21,4 +21,7 @@ export async function cleanupExpiredData() {
     sql: 'DELETE FROM users WHERE email_verified = 0 AND created_at < ?',
     args: [staleSignupCutoff],
   });
+  // Photos are personal data too: drop any whose account is gone, including
+  // the unverified accounts deleted just above.
+  await db.execute('DELETE FROM user_avatars WHERE user_id NOT IN (SELECT id FROM users)');
 }
