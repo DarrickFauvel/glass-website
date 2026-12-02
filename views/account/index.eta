@@ -88,13 +88,12 @@
 
       <div class="account-sections">
 
-        <section class="account-group" aria-labelledby="account-profile-title">
-        <header class="account-section-head">
-          <h2 class="account-section-title" id="account-profile-title">Profile</h2>
-          <p class="account-section-desc">Your display name is what other members see. Your name and email stay private.</p>
-        </header>
-        <div class="account-section"
+        <section class="account-section" aria-labelledby="account-profile-title"
           data-signals="{accountName: {value: <%= JSON.stringify(it.user.name) %>, editing: false, submitting: false, error: ''}, emailVerify: {resent: false}, changeEmail: {newEmail: '', password: '', editing: false, submitting: false, error: ''}}">
+          <header class="account-section-head">
+            <h2 class="account-section-title" id="account-profile-title">Profile</h2>
+            <p class="account-section-desc">Your display name is what other members see. Your name and email stay private.</p>
+          </header>
 
           <dl class="account-details">
             <div>
@@ -160,15 +159,13 @@
             <span class="account-toggle-saved" data-show="$emailVerify.resent">Sent — check your inbox.</span>
           </p>
 <% } %>
-        </div>
         </section>
 
-        <section class="account-group" aria-labelledby="account-notifications-title">
-        <header class="account-section-head">
-          <h2 class="account-section-title" id="account-notifications-title">Meetup reminders</h2>
-          <p class="account-section-desc">Get an email before each GLASS meetup. Reminders go out at 9:00 AM Eastern on the day they're due.</p>
-        </header>
-        <div class="account-section" data-signals="<%= it.reminderPrefsSignalsJson %>">
+        <section class="account-section" aria-labelledby="account-notifications-title" data-signals="<%= it.reminderPrefsSignalsJson %>">
+          <header class="account-section-head">
+            <h2 class="account-section-title" id="account-notifications-title">Meetup reminders</h2>
+            <p class="account-section-desc">Get an email before each GLASS meetup. Reminders go out at 9:00 AM Eastern on the day they're due.</p>
+          </header>
           <fieldset class="account-checkbox-list">
             <legend class="visually-hidden">Email me a reminder</legend>
 <% it.offsetOptions.forEach(function (option) { %>
@@ -188,16 +185,14 @@
               data-on:click="@post('/account/resend-reminder-confirmation')">Resend confirmation email</button>
             <span class="account-toggle-saved" data-show="$reminderPrefs.resent">Sent — check your inbox.</span>
           </p>
-        </div>
         </section>
 
-        <section class="account-group" aria-labelledby="account-security-title">
-        <header class="account-section-head">
-          <h2 class="account-section-title" id="account-security-title">Security</h2>
-          <p class="account-section-desc">Change the password you sign in with.</p>
-        </header>
-        <div class="account-section"
+        <section class="account-section" aria-labelledby="account-security-title"
           data-signals="{changePassword: {currentPassword: '', newPassword: '', confirmPassword: '', submitting: false, error: '', success: false, editing: false}}">
+          <header class="account-section-head">
+            <h2 class="account-section-title" id="account-security-title">Security</h2>
+            <p class="account-section-desc">Change the password you sign in with.</p>
+          </header>
 
           <dl class="account-details">
             <div>
@@ -231,29 +226,25 @@
               <button type="button" class="account-inline-edit" data-on:click="$changePassword.editing = false">Cancel</button>
             </div>
           </form>
-        </div>
         </section>
 
-        <section class="account-group" aria-labelledby="account-data-title">
-        <header class="account-section-head">
-          <h2 class="account-section-title" id="account-data-title">Your data</h2>
-          <p class="account-section-desc">Download a copy of everything we hold about you, as a JSON file.</p>
-        </header>
-        <div class="account-section">
+        <section class="account-section" aria-labelledby="account-data-title">
+          <header class="account-section-head">
+            <h2 class="account-section-title" id="account-data-title">Your data</h2>
+            <p class="account-section-desc">Download a copy of everything we hold about you, as a JSON file.</p>
+          </header>
           <div class="account-actions">
             <a class="form-submit form-submit--ghost account-action-button" href="/account/export" download>Download my data</a>
             <a class="account-inline-edit" href="/privacy">Read the privacy policy</a>
           </div>
-        </div>
         </section>
 
-        <section class="account-group" aria-labelledby="account-danger-title">
-        <header class="account-section-head">
-          <h2 class="account-section-title" id="account-danger-title">Delete account</h2>
-          <p class="account-section-desc">Permanently removes your profile, photo, RSVPs and reminder settings. This can't be undone.</p>
-        </header>
-        <div class="account-section account-section--danger"
+        <section class="account-section account-section--danger" aria-labelledby="account-danger-title"
           data-signals="{deleteAccount: {password: '', submitting: false, error: '', confirming: false}}">
+          <header class="account-section-head">
+            <h2 class="account-section-title" id="account-danger-title">Delete account</h2>
+            <p class="account-section-desc">Permanently removes your profile, photo, RSVPs and reminder settings. This can't be undone.</p>
+          </header>
           <button type="button" class="account-danger-toggle" data-show="!$deleteAccount.confirming"
             data-on:click="$deleteAccount.confirming = true">Delete my account…</button>
           <form class="auth-form account-inline-form" data-show="$deleteAccount.confirming"
@@ -270,7 +261,6 @@
               <button type="button" class="account-inline-edit" data-on:click="$deleteAccount.confirming = false">Cancel</button>
             </div>
           </form>
-        </div>
         </section>
 
       </div>
