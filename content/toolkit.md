@@ -1,7 +1,6 @@
 ---
 title: "The Skeptic's Toolkit"
 summary: "Carl Sagan's Baloney Detection Kit, plus the reasoning tools, logical fallacies, and mental shortcuts that come up again and again when weighing extraordinary claims."
-aiAssisted: true
 ---
 
 Skepticism isn't cynicism, and it isn't about winning arguments. It's a set of habits for working out what's likely to be true, especially when we'd *like* something to be true. The tools below are the ones that come up most often in our [blog posts](/blog) and meetups. Each one has a short definition, an example from the kinds of claims we look at, and a source if you want to go deeper.
@@ -114,7 +113,7 @@ That dismisses the speaker without addressing the evidence. The same goes in rev
     <div class="toolkit-explainer-frame">
       <iframe src="https://scrimba.com/explain/guide0tj5qbia7" title="The ad hominem fallacy: a narrated visual walkthrough" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <figcaption>A narrated walkthrough, generated with AI on Scrimba and reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide0tj5qbia7">Open it on Scrimba</a>.</figcaption>
+    <figcaption>A narrated walkthrough on Scrimba, reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide0tj5qbia7">Open it on Scrimba</a>.</figcaption>
   </figure>
   </div>
 </div>
@@ -163,7 +162,7 @@ Most skeptics think witnesses saw something real and misidentified it.
     <div class="toolkit-explainer-frame">
       <iframe src="https://scrimba.com/explain/guide0npk3j9ji" title="The straw man fallacy: a narrated visual walkthrough" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <figcaption>A narrated walkthrough, generated with AI on Scrimba and reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide0npk3j9ji">Open it on Scrimba</a>.</figcaption>
+    <figcaption>A narrated walkthrough on Scrimba, reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide0npk3j9ji">Open it on Scrimba</a>.</figcaption>
   </figure>
   </div>
 </div>
@@ -218,7 +217,7 @@ Backing up a claim mainly by pointing to someone who supports it.[^4] Expertise 
     <div class="toolkit-explainer-frame">
       <iframe src="https://scrimba.com/explain/guide04ogvl9mn" title="The appeal to authority: a narrated visual walkthrough" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <figcaption>A narrated walkthrough, generated with AI on Scrimba and reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide04ogvl9mn">Open it on Scrimba</a>.</figcaption>
+    <figcaption>A narrated walkthrough on Scrimba, reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide04ogvl9mn">Open it on Scrimba</a>.</figcaption>
   </figure>
   </div>
 </div>
@@ -261,7 +260,7 @@ That fills a gap in knowledge with a conclusion.
     <div class="toolkit-explainer-frame">
       <iframe src="https://scrimba.com/explain/guide0neglpuv7" title="The appeal to ignorance: a narrated visual walkthrough" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <figcaption>A narrated walkthrough, generated with AI on Scrimba and reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide0neglpuv7">Open it on Scrimba</a>.</figcaption>
+    <figcaption>A narrated walkthrough on Scrimba, reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide0neglpuv7">Open it on Scrimba</a>.</figcaption>
   </figure>
   </div>
 </div>
@@ -313,7 +312,7 @@ That ignores that many conditions improve on their own. Most people with a cold,
     <div class="toolkit-explainer-frame">
       <iframe src="https://scrimba.com/explain/guide0jl5an4s1" title="The post hoc fallacy: a narrated visual walkthrough" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <figcaption>A narrated walkthrough, generated with AI on Scrimba and reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide0jl5an4s1">Open it on Scrimba</a>.</figcaption>
+    <figcaption>A narrated walkthrough on Scrimba, reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide0jl5an4s1">Open it on Scrimba</a>.</figcaption>
   </figure>
   </div>
 </div>
@@ -366,7 +365,7 @@ That leaves out everything in between, and skips the evidence that settles it.
     <div class="toolkit-explainer-frame">
       <iframe src="https://scrimba.com/explain/guide0j46cfjrl" title="The false dilemma: a narrated visual walkthrough" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <figcaption>A narrated walkthrough, generated with AI on Scrimba and reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide0j46cfjrl">Open it on Scrimba</a>.</figcaption>
+    <figcaption>A narrated walkthrough on Scrimba, reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide0j46cfjrl">Open it on Scrimba</a>.</figcaption>
   </figure>
   </div>
 </div>
@@ -411,7 +410,7 @@ That skips every step in between, and each one would need its own evidence. Some
     <div class="toolkit-explainer-frame">
       <iframe src="https://scrimba.com/explain/guide0s0p7tqll" title="The slippery slope fallacy: a narrated visual walkthrough" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <figcaption>A narrated walkthrough, generated with AI on Scrimba and reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide0s0p7tqll">Open it on Scrimba</a>.</figcaption>
+    <figcaption>A narrated walkthrough on Scrimba, reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide0s0p7tqll">Open it on Scrimba</a>.</figcaption>
   </figure>
   </div>
 </div>
@@ -475,7 +474,7 @@ Applying a standard to everyone else but exempting your own case.[^4] A classic 
     <div class="toolkit-explainer-frame">
       <iframe src="https://scrimba.com/explain/guide04m8obiq4" title="Special pleading: a narrated visual walkthrough" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <figcaption>A narrated walkthrough, generated with AI on Scrimba and reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide04m8obiq4">Open it on Scrimba</a>.</figcaption>
+    <figcaption>A narrated walkthrough on Scrimba, reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide04m8obiq4">Open it on Scrimba</a>.</figcaption>
   </figure>
   </div>
 </div>
@@ -511,7 +510,7 @@ Leaving out evidence you suspect is relevant because it doesn't fit; the *Intern
     <div class="toolkit-explainer-frame">
       <iframe src="https://scrimba.com/explain/guide01vvs80od" title="The cherry-picking fallacy: a narrated visual walkthrough" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <figcaption>A narrated walkthrough, generated with AI on Scrimba and reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide01vvs80od">Open it on Scrimba</a>.</figcaption>
+    <figcaption>A narrated walkthrough on Scrimba, reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide01vvs80od">Open it on Scrimba</a>.</figcaption>
   </figure>
   </div>
 </div>
@@ -553,7 +552,7 @@ Overemphasizing random results or making selective use of coincidence, like firi
     <div class="toolkit-explainer-frame">
       <iframe src="https://scrimba.com/explain/guide05k2q6u89" title="The Texas Sharpshooter Fallacy: a narrated visual walkthrough" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <figcaption>A narrated walkthrough, generated with AI on Scrimba and reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide05k2q6u89">Open it on Scrimba</a>.</figcaption>
+    <figcaption>A narrated walkthrough on Scrimba, reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide05k2q6u89">Open it on Scrimba</a>.</figcaption>
   </figure>
   </div>
 </div>
@@ -594,7 +593,7 @@ A crowd can even grow with no new evidence at all. In an *informational cascade*
     <div class="toolkit-explainer-frame">
       <iframe src="https://scrimba.com/explain/guide01tv6tahe" title="The bandwagon fallacy: a narrated visual walkthrough" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <figcaption>A narrated walkthrough, generated with AI on Scrimba and reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide01tv6tahe">Open it on Scrimba</a>.</figcaption>
+    <figcaption>A narrated walkthrough on Scrimba, reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide01tv6tahe">Open it on Scrimba</a>.</figcaption>
   </figure>
   </div>
 </div>
@@ -635,7 +634,7 @@ That's a real experience. It just can't tell you whether the treatment works in 
     <div class="toolkit-explainer-frame">
       <iframe src="https://scrimba.com/explain/guide033e85gsh" title="The fallacy of anecdotal evidence: a narrated visual walkthrough" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <figcaption>A narrated walkthrough, generated with AI on Scrimba and reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide033e85gsh">Open it on Scrimba</a>.</figcaption>
+    <figcaption>A narrated walkthrough on Scrimba, reviewed by GLASS organizers. <a href="https://scrimba.com/explain/guide033e85gsh">Open it on Scrimba</a>.</figcaption>
   </figure>
   </div>
 </div>

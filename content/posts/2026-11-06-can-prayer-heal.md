@@ -3,7 +3,6 @@ title: "Can Prayer Heal the Sick?"
 date: 2026-11-06
 summary: "Researchers have put prayer for the sick into controlled trials, and the largest ones found no clear effect on health. Here's what those studies can tell us, and what they can't."
 topic: prayer
-aiAssisted: true
 ---
 
 ## The claim

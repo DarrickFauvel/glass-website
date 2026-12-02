@@ -5,7 +5,6 @@ died: 1926
 role: "Escape artist and investigator of mediums"
 summary: "An escape artist put a magician's training to work exposing fraudulent mediums, and carried his campaign against them from the stage to a Scientific American prize committee and to Congress."
 tools: [anecdotal-evidence, extraordinary-claims-require-extraordinary-evidence]
-aiAssisted: true
 picture:
   src: /images/skeptics/houdini-postcard.jpg
   alt: "A 1906 postcard portrait of a young Houdini in a tuxedo, with a note handwritten across the picture and a newspaper notice printed below"

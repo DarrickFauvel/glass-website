@@ -3,7 +3,6 @@ title: "Are UFOs Alien Spacecraft?"
 date: 2026-11-09
 summary: "Military pilots really do see things they can't identify. But \"unidentified\" is where an investigation starts, not where it ends, and the evidence so far keeps pointing back to Earth."
 topic: ufos
-aiAssisted: true
 ---
 
 ## The claim

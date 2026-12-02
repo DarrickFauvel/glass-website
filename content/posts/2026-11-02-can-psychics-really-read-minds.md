@@ -3,7 +3,6 @@ title: "Can Psychics Really Read Minds?"
 date: 2026-11-02
 summary: "A good reading can feel uncannily personal. But when the cues are removed and the guesses are scored blind, the hits go back to chance. Here's why."
 topic: psychics
-aiAssisted: true
 ---
 
 ## The claim

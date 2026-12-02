@@ -3,7 +3,6 @@ title: "Is Bigfoot Out There?"
 date: 2026-10-29
 summary: "Footprints, blurry film, and thousands of sightings, but no body, no bones, and no DNA. What the evidence actually says about North America's most famous cryptid."
 topic: bigfoot
-aiAssisted: true
 ---
 
 ## The claim

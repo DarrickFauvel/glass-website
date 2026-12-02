@@ -3,7 +3,6 @@ title: "Do the Pentagon's UFO Files Show Aliens?"
 date: 2026-11-11
 summary: "The government is releasing UFO videos and documents in batches. But releasing a file isn't the same as explaining it, and the numbers behind the files tell a much quieter story."
 topic: ufo-files
-aiAssisted: true
 ---
 
 ## The claim

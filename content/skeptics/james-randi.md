@@ -5,7 +5,6 @@ died: 2020
 role: "Magician and investigator"
 summary: "A stage magician who knew how people get fooled spent decades testing paranormal claims, and offered a prize, eventually $1 million, to anyone who could demonstrate a paranormal power. Nobody collected it."
 tools: [the-burden-of-proof, extraordinary-claims-require-extraordinary-evidence]
-aiAssisted: true
 picture:
   src: /images/skeptics/james-randi.jpg
   alt: "James Randi, an older man with a white beard and glasses, in a dark suit on a wood-panelled stage"

@@ -3,7 +3,6 @@ name: "Neil deGrasse Tyson"
 born: 1958
 role: "Astrophysicist and science communicator"
 summary: "The director of the Hayden Planetarium took up Carl Sagan's Cosmos, and grouped Pluto with the icy bodies of the outer solar system six years before astronomers reclassified it."
-aiAssisted: true
 picture:
   src: /images/skeptics/neil-degrasse-tyson.jpg
   alt: "Neil deGrasse Tyson in a dark suit and a starry tie, seated with a microphone, gesturing as he speaks, in front of a Skeptical Inquirer banner"
