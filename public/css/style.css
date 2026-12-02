@@ -3585,7 +3585,7 @@ main {
 .account-sections {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: clamp(2.25rem, 6vw, 2.75rem);
 }
 
 .account-section {
@@ -3597,13 +3597,21 @@ main {
   box-shadow: 0 1px 0 var(--border);
 }
 
-/* The top band of an index card: a small crimson title and a line of
-   description, closed off by a crimson rule that runs edge to edge, like the
-   printed line on a real card. */
+/* Each group's heading sits on the page above its card, like a chapter
+   heading; the card holds only the controls. */
 .account-section-head {
-  margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) 1.25rem;
-  padding: calc(var(--card-pad) * 0.85) var(--card-pad) 0.9rem;
-  border-bottom: 2px solid var(--crimson-glow);
+  margin: 0 0 0.9rem;
+  padding: 0 0.15rem;
+}
+
+.account-section-head .account-section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4.5vw, 1.8rem);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.1;
+  color: var(--ink);
 }
 
 .account-section-title {
@@ -3625,8 +3633,9 @@ main {
 .account-section-desc {
   font-size: 0.9rem;
   line-height: 1.55;
-  color: var(--ink-mid);
-  margin: 0.35rem 0 0;
+  color: var(--ink-dim);
+  margin: 0.3rem 0 0;
+  max-width: 34rem;
 }
 
 /* Deliberately quieter than the other cards until it's needed. */
@@ -3636,8 +3645,8 @@ main {
   box-shadow: none;
 }
 
-.account-section--danger .account-section-head {
-  border-bottom: 1.5px dashed var(--crimson);
+.account-group:has(.account-section--danger) .account-section-title {
+  color: var(--crimson);
 }
 
 .account-badge {
